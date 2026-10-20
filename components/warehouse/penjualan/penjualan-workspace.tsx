@@ -285,7 +285,7 @@ export function PenjualanWorkspace({
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari no. BJJual / pembeli..."
+            placeholder="Cari no. BJJual / remark..."
             className="h-10 min-w-0 flex-1 rounded-full border bg-gray-50 px-4 text-sm outline-none focus:ring-2 focus:ring-blue-100"
             style={{ borderColor: BORDER }}
           />

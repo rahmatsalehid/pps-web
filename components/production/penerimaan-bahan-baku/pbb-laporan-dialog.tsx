@@ -9,10 +9,6 @@ import { fmt } from "./pbb-potongan";
 
 const BORDER = "#E2E6EA";
 
-function esc(v: string): string {
-  return v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
-
 function csvCell(v: string | number): string {
   const s = String(v);
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -50,25 +46,7 @@ export function PbbLaporanDialog({
   );
 
   function print() {
-    if (!rows) return;
-    const body = rows
-      .map(
-        (r) =>
-          `<tr><td>${esc(r.noBahanBaku)}</td><td>${esc(r.dateCreate ?? "")}</td><td>${esc(r.namaSupplier ?? "")}</td><td>${esc(r.noPlat ?? "")}</td><td>${esc(r.jenis ?? "")}</td><td>${r.noPallet}</td><td>${r.kondisi}</td><td class="n">${r.jumlahSak}</td><td class="n">${fmt(r.berat)}</td></tr>`,
-      )
-      .join("");
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Laporan ${esc(noPenerimaan)}</title>
-<style>body{font:12px Arial,sans-serif;margin:24px}h1{font-size:16px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#eee}.n{text-align:right}tfoot td{font-weight:bold}</style></head>
-<body><h1>Laporan Penerimaan Bahan Baku</h1><div>${esc(noPenerimaan)}</div>
-<table><thead><tr><th>No Bahan Baku</th><th>Tanggal</th><th>Supplier</th><th>No Plat</th><th>Jenis</th><th>Pallet</th><th>Kondisi</th><th>Sak</th><th>Berat (kg)</th></tr></thead>
-<tbody>${body}</tbody>
-<tfoot><tr><td colspan="7">Total</td><td class="n">${totals.sak}</td><td class="n">${fmt(totals.berat)}</td></tr></tfoot></table></body></html>`;
-    const win = window.open("", "_blank");
-    if (!win) return;
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => win.print(), 300);
+    window.open(`/production/penerimaan-bahan-baku/${encodeURIComponent(noPenerimaan)}/laporan/pdf`, "_blank");
   }
 
   function downloadCsv() {
