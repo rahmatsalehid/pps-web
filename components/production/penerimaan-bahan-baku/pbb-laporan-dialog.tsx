@@ -49,6 +49,10 @@ export function PbbLaporanDialog({
     window.open(`/production/penerimaan-bahan-baku/${encodeURIComponent(noPenerimaan)}/laporan/pdf`, "_blank");
   }
 
+  function printLaporan() {
+    window.open(`/production/penerimaan-bahan-baku/${encodeURIComponent(noPenerimaan)}/laporan/bahan-baku/pdf`, "_blank");
+  }
+
   function downloadCsv() {
     if (!rows) return;
     const head = ["NoBahanBaku", "Tanggal", "Supplier", "NoPlat", "Jenis", "Pallet", "Kondisi", "Sak", "Berat"];
@@ -74,7 +78,10 @@ export function PbbLaporanDialog({
         <div className="flex items-center gap-2 px-4 py-3">
           <p className="min-w-0 flex-1 truncate text-sm font-bold text-[#1F2937]">Laporan Penerimaan • {noPenerimaan}</p>
           <button type="button" onClick={print} disabled={!rows?.length} className="h-8 rounded-lg border px-3 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" style={{ borderColor: BORDER }}>
-            Cetak
+            Cetak Form
+          </button>
+          <button type="button" onClick={printLaporan} disabled={!rows?.length} className="h-8 rounded-lg border px-3 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" style={{ borderColor: BORDER }}>
+            Cetak Laporan
           </button>
           <button type="button" onClick={downloadCsv} disabled={!rows?.length} className="h-8 rounded-lg border px-3 text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50" style={{ borderColor: BORDER }}>
             CSV
