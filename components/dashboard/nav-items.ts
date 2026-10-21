@@ -92,6 +92,7 @@ const WAREHOUSE: NavItem[] = [
   { label: "Good Transfer", href: "/warehouse/good-transfer", icon: SwapIcon },
   { label: "In Transit", href: "/warehouse/in-transit", icon: SendIcon },
   { label: "Retur v3", href: "/warehouse/retur-v3", icon: RotateCcwIcon },
+  { label: "Retur (Old)", href: "/warehouse/retur-old", icon: RotateCcwIcon, perm: "retur_old:read" },
   { label: "Penerimaan Trade In", href: "/warehouse/trade-in", icon: QrCodeIcon },
   { label: "Penerimaan Barang Dagang", href: "/warehouse/penerimaan-barang-dagang", icon: TruckIcon }
 ];

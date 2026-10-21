@@ -134,6 +134,9 @@ export type CabinetMaterialMaster = {
 
 export type InjectOutputCategory = "fwip" | "bj" | "reject" | "bonggolan";
 
+/** Kategori label yang bisa dicetak/ditandai (inject + retur barang dagang). */
+export type LabelPrintCategory = InjectOutputCategory | "barangdagang";
+
 export type InjectOutput = {
   noProduksi: string;
   noLabel: string;
@@ -1578,16 +1581,17 @@ export async function createRejectOutput(
   return asString(first["NoReject"] ?? first["noReject"]);
 }
 
-const LABEL_PATH: Record<InjectOutputCategory, string> = {
+const LABEL_PATH: Record<LabelPrintCategory, string> = {
   fwip: "furniture-wip",
   bj: "packing",
   reject: "reject",
   bonggolan: "bonggolan",
+  barangdagang: "barang-dagang",
 };
 
 export async function markLabelPrinted(
   token: string | undefined,
-  category: InjectOutputCategory,
+  category: LabelPrintCategory,
   noLabel: string,
 ): Promise<number | null> {
   const t = requireToken(token);
@@ -1610,7 +1614,7 @@ export async function markLabelPrinted(
 
 export async function deleteOutputLabel(
   token: string | undefined,
-  category: InjectOutputCategory,
+  category: LabelPrintCategory,
   noLabel: string,
 ): Promise<void> {
   const t = requireToken(token);
@@ -1660,7 +1664,7 @@ export async function releaseLabelPrintLock(
 
 export async function fetchOutputLabelPdfBase64(
   token: string | undefined,
-  category: InjectOutputCategory,
+  category: LabelPrintCategory,
   noLabel: string,
 ): Promise<string> {
   const t = requireToken(token);

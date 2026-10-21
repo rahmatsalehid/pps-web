@@ -275,7 +275,17 @@ function ReturItemInputDialog({
   const [error, setError] = useState<string | null>(null);
 
   const options: JenisOption[] =
-    kodeKategori === "barangjadi" ? masters.barangJadi : masters.furnitureWip;
+    kodeKategori === "barangjadi"
+      ? masters.barangJadi
+      : kodeKategori === "barangdagang"
+        ? masters.barangDagang
+        : masters.furnitureWip;
+  const kategoriLabel =
+    kodeKategori === "barangjadi"
+      ? "barang jadi"
+      : kodeKategori === "barangdagang"
+        ? "barang dagang"
+        : "furniture WIP";
 
   function submit() {
     const parsed = parseInt(pcs, 10);
@@ -284,11 +294,7 @@ function ReturItemInputDialog({
       return;
     }
     if (!idJenis) {
-      setError(
-        kodeKategori === "barangjadi"
-          ? "Pilih jenis barang jadi"
-          : "Pilih jenis furniture WIP",
-      );
+      setError(`Pilih jenis ${kategoriLabel}`);
       return;
     }
     const chosen = options.find((o) => o.id === idJenis);
@@ -324,6 +330,7 @@ function ReturItemInputDialog({
             {[
               { value: "barangjadi", label: "Barang Jadi" },
               { value: "furniturewip", label: "Furniture WIP" },
+              { value: "barangdagang", label: "Barang Dagang" },
             ].map((opt) => {
               const active = kodeKategori === opt.value;
               return (
@@ -349,18 +356,16 @@ function ReturItemInputDialog({
 
           <div>
             <span className="mb-1 block text-xs font-medium text-gray-600">
-              {kodeKategori === "barangjadi"
-                ? "Jenis Barang Jadi"
-                : "Jenis Furniture WIP"}
+              {`Jenis ${kategoriLabel.replace(/w/g, (c) => c.toUpperCase())}`}
             </span>
             <SearchSelect
               placeholder={
-                kodeKategori === "barangjadi" ? "PILIH JENIS" : "Pilih furniture WIP"
+                kodeKategori === "barangjadi" ? "PILIH JENIS" : `Pilih ${kategoriLabel}`
               }
               searchHint={
-                kodeKategori === "barangjadi"
-                  ? "Cari jenis barang jadi."
-                  : "Cari nama / ID..."
+                kodeKategori === "furniturewip"
+                  ? "Cari nama / ID..."
+                  : `Cari jenis ${kategoriLabel}.`
               }
               value={idJenis}
               options={options}
@@ -427,7 +432,7 @@ function ReturItemInputDialog({
   );
 }
 
-function SearchSelect({
+export function SearchSelect({
   placeholder,
   searchHint,
   value,

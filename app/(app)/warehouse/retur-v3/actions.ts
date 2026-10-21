@@ -26,7 +26,7 @@ import {
   fetchOutputLabelPdfBase64,
   markLabelPrinted,
   releaseLabelPrintLock,
-  type InjectOutputCategory,
+  type LabelPrintCategory,
 } from "@/services/inject-service";
 
 async function getToken(): Promise<string | undefined> {
@@ -170,7 +170,7 @@ export async function printReturLabelAction(
   kodeKategori: string,
   labelCode: string,
 ) {
-  const category: InjectOutputCategory = labelCategoryOf(kodeKategori);
+  const category: LabelPrintCategory = labelCategoryOf(kodeKategori);
   let locked = false;
   try {
     const token = await getToken();

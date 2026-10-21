@@ -147,6 +147,7 @@ export type ReturMasters = {
   pembeli: PembeliOption[];
   barangJadi: JenisOption[];
   furnitureWip: JenisOption[];
+  barangDagang: JenisOption[];
   reject: JenisOption[];
 };
 
@@ -477,7 +478,7 @@ export async function fetchReturMasters(
 ): Promise<ReturMasters> {
   const t = requireToken(token);
 
-  const [pembeliRes, bjRes, fwipRes, rejectRes] = await Promise.all([
+  const [pembeliRes, bjRes, fwipRes, bdRes, rejectRes] = await Promise.all([
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
       "/mst/pembeli",
       t,
@@ -488,6 +489,10 @@ export async function fetchReturMasters(
     ),
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
       "/furniture-wip-type",
+      t,
+    ),
+    apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
+      "/mst-barang-dagang",
       t,
     ),
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
@@ -512,6 +517,12 @@ export async function fetchReturMasters(
       id: asInt(p["IdCabinetWIP"] ?? p["idCabinetWip"]),
       nama: asStr(p["Nama"] ?? p["nama"]),
     })),
+    barangDagang: rows(bdRes)
+      .filter((p) => p["Enable"] === undefined || p["Enable"] === 1 || p["Enable"] === true)
+      .map((p) => ({
+        id: asInt(p["IdBarangDagang"] ?? p["idBarangDagang"]),
+        nama: asStr(p["NamaBarangDagang"] ?? p["namaBarangDagang"]),
+      })),
     reject: rows(rejectRes).map((p) => ({
       id: asInt(p["IdReject"] ?? p["idReject"]),
       nama: asStr(p["NamaReject"] ?? p["namaReject"]),
@@ -676,12 +687,13 @@ export async function completeRetur(
   await expectOk(res.status, res.data, "Gagal mengirim retur");
 }
 
-/** Kategori label untuk endpoint PDF/cetak (`packing` | `furniture-wip` | `reject`). */
+/** Kategori label untuk endpoint PDF/cetak (`packing` | `furniture-wip` | `reject` | `barang-dagang`). */
 export function labelCategoryOf(
   kodeKategori: string,
-): "bj" | "fwip" | "reject" {
+): "bj" | "fwip" | "reject" | "barangdagang" {
   const k = kodeKategori.toLowerCase();
   if (k === "furniturewip") return "fwip";
   if (k === "reject") return "reject";
+  if (k === "barangdagang") return "barangdagang";
   return "bj";
 }
