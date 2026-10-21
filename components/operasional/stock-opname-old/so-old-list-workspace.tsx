@@ -7,11 +7,12 @@ import type { SoOldRow } from "@/services/stock-opname-service";
 import { Loader2Icon, X } from "@/components/dashboard/icons";
 import { SoAlertIcon, SoSearchIcon } from "../stock-opname/so-icons";
 import { soOldActiveCats, soOldFormatTanggal } from "./so-old-format";
+import { SoOldCreateDialog } from "./so-old-create-dialog";
 
 const BORDER = "#E2E6EA";
 const PAGE_SIZE = 10;
-
-type FilterChip = "Semua" | "Ascend" | "PPS";
+/** Hanya SO berawalan "AA" yang ditampilkan di halaman ini. */
+const NO_PREFIX = "AA";
 
 export function SoOldListWorkspace() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export function SoOldListWorkspace() {
 
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [chip, setChip] = useState<FilterChip>("Semua");
+  const [createOpen, setCreateOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -37,13 +38,9 @@ export function SoOldListWorkspace() {
       page: p,
       limit: PAGE_SIZE,
       search: query,
-      ...(chip === "Ascend"
-        ? { isAscend: 1 as const }
-        : chip === "PPS"
-          ? { isAscend: 0 as const }
-          : {}),
+      prefix: NO_PREFIX,
     }),
-    [query, chip],
+    [query],
   );
 
   useEffect(() => {
@@ -134,25 +131,6 @@ export function SoOldListWorkspace() {
           )}
         </div>
 
-        {(["Semua", "Ascend", "PPS"] as FilterChip[]).map((f) => {
-          const active = chip === f;
-          return (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setChip(f)}
-              className="h-[38px] rounded-lg border px-3.5 text-xs font-semibold transition"
-              style={{
-                backgroundColor: active ? "#E3F0FF" : "#FFFFFF",
-                borderColor: active ? "#90CAF9" : "#DCDFE4",
-                color: active ? "#0D47A1" : "#4A5568",
-              }}
-            >
-              {f}
-            </button>
-          );
-        })}
-
         <button
           type="button"
           onClick={refresh}
@@ -160,6 +138,15 @@ export function SoOldListWorkspace() {
           style={{ borderColor: BORDER }}
         >
           Muat Ulang
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setCreateOpen(true)}
+          className="h-[38px] rounded-lg px-3.5 text-xs font-bold text-white shadow-sm hover:brightness-110"
+          style={{ backgroundColor: "#0D47A1" }}
+        >
+          + Buat SO Ascend
         </button>
       </div>
 
@@ -178,10 +165,11 @@ export function SoOldListWorkspace() {
               <col style={{ width: 110 }} />
               <col style={{ width: 220 }} />
               <col />
+              <col style={{ width: 110 }} />
             </colgroup>
             <thead>
               <tr>
-                {["NOMOR SO", "TANGGAL", "SOURCE", "WAREHOUSE", "KATEGORI"].map(
+                {["NOMOR SO", "TANGGAL", "SOURCE", "WAREHOUSE", "KATEGORI", ""].map(
                   (h) => (
                     <th
                       key={h}
@@ -202,7 +190,7 @@ export function SoOldListWorkspace() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-4 py-10 text-center text-sm text-gray-400"
                   >
                     <span className="inline-flex items-center gap-2">
@@ -213,7 +201,7 @@ export function SoOldListWorkspace() {
               ) : error ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-4 py-10 text-center text-sm text-red-600"
                   >
                     <span>{error}</span>
@@ -229,7 +217,7 @@ export function SoOldListWorkspace() {
               ) : items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-4 py-10 text-center text-[13.5px] text-gray-500"
                   >
                     <span className="inline-flex flex-col items-center gap-2">
@@ -237,7 +225,7 @@ export function SoOldListWorkspace() {
                         className="text-gray-300"
                         style={{ width: 34, height: 34 }}
                       />
-                      {query || chip !== "Semua"
+                      {query
                         ? "Tidak ada data yang cocok"
                         : "Belum ada dokumen stock opname"}
                     </span>
@@ -279,6 +267,20 @@ export function SoOldListWorkspace() {
                           <span className="text-gray-300">—</span>
                         )}
                       </td>
+                      <td className="px-4 py-2.5 text-right">
+                        {row.isAscend && (
+                          <a
+                            href={`/operasional/stock-opname-old/${encodeURIComponent(row.noSO)}/laporan/pdf`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="rounded-md border px-2.5 py-1 text-[11px] font-bold text-[#0D47A1] hover:bg-blue-50"
+                            style={{ borderColor: "#90CAF9" }}
+                          >
+                            Cetak
+                          </a>
+                        )}
+                      </td>
                     </tr>
                   );
                 })
@@ -312,6 +314,16 @@ export function SoOldListWorkspace() {
           </div>
         )}
       </div>
+
+      {createOpen && (
+        <SoOldCreateDialog
+          onClose={() => setCreateOpen(false)}
+          onCreated={(noSO) => {
+            setCreateOpen(false);
+            router.push(`/operasional/stock-opname-old/${encodeURIComponent(noSO)}`);
+          }}
+        />
+      )}
     </div>
   );
 }

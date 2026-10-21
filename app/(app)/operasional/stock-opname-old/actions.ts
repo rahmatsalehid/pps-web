@@ -4,8 +4,10 @@ import { cookies } from "next/headers";
 import { AUTH_TOKEN_COOKIE } from "@/services/auth-service";
 import { ApiRequestError } from "@/services/api";
 import {
+  createSoAscend,
   deleteSoOldAscendItem,
   deleteSoOldHasil,
+  fetchSoAscendOptions,
   fetchSoOldAcuan,
   fetchSoOldAscendItems,
   fetchSoOldByNo,
@@ -16,6 +18,7 @@ import {
   fetchSoOldLokasi,
   fetchSoOldUsage,
   saveSoOldAscend,
+  type SoAscendCreateInput,
   type SoOldAscendSaveEntry,
   type SoOldLabelPageParams,
   type SoOldListParams,
@@ -164,6 +167,26 @@ export async function getSoOldLabelDetailAction(nomorLabel: string) {
     const token = await getToken();
     const detail = await fetchSoOldLabelDetail(token, nomorLabel);
     return { ok: true as const, detail };
+  } catch (e) {
+    return { ok: false as const, error: errMsg(e) };
+  }
+}
+
+export async function getSoAscendOptionsAction() {
+  try {
+    const token = await getToken();
+    const options = await fetchSoAscendOptions(token);
+    return { ok: true as const, options };
+  } catch (e) {
+    return { ok: false as const, error: errMsg(e) };
+  }
+}
+
+export async function createSoAscendAction(input: SoAscendCreateInput) {
+  try {
+    const token = await getToken();
+    const result = await createSoAscend(token, input);
+    return { ok: true as const, ...result };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };
   }

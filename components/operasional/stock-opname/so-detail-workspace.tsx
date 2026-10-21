@@ -18,6 +18,7 @@ import type {
   SoCompleteSummary,
   SoLokasi,
   SoLokasiPage,
+  SoLaporanVersi,
   SoScanSummary,
 } from "@/services/stock-opname-v2-service";
 import { UNKNOWN_BLOK } from "@/services/stock-opname-v2-service";
@@ -25,6 +26,7 @@ import { Loader2Icon } from "@/components/dashboard/icons";
 import { SoLabelPanel } from "./so-label-panel";
 import { SoConfirmDialog } from "./so-confirm-dialog";
 import { SoCompleteSummaryDialog } from "./so-complete-summary-dialog";
+import { SoLaporanVersiDialog } from "./so-laporan-versi-dialog";
 import { SoScanSummaryDialog } from "./so-scan-summary-dialog";
 import { SoWorkerPickerDialog } from "./so-worker-picker-dialog";
 import { printPdfBase64 } from "./print-pdf";
@@ -81,6 +83,7 @@ export function SoDetailWorkspace({
   const [scanSummary, setScanSummary] = useState<SoScanSummary | null>(null);
   const [scanLoading, setScanLoading] = useState(false);
   const [laporanBusy, setLaporanBusy] = useState(false);
+  const [laporanPickerOpen, setLaporanPickerOpen] = useState(false);
 
   const [workerPickerOpen, setWorkerPickerOpen] = useState(false);
   const [busyLocationIds, setBusyLocationIds] = useState<number[]>([]);
@@ -203,10 +206,11 @@ export function SoDetailWorkspace({
     setScanSummary(res.summary);
   }, [scanLoading, stockOpnameNo, showFlash]);
 
-  const printLaporan = useCallback(async () => {
+  const printLaporan = useCallback(async (versi: SoLaporanVersi) => {
     if (laporanBusy) return;
+    setLaporanPickerOpen(false);
     setLaporanBusy(true);
-    const res = await getSoLaporanPdfAction(stockOpnameNo);
+    const res = await getSoLaporanPdfAction(stockOpnameNo, versi);
     setLaporanBusy(false);
     if (!res.ok) {
       showFlash(`Gagal memuat laporan: ${res.error}`, false);
@@ -388,7 +392,7 @@ export function SoDetailWorkspace({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void printLaporan()}
+                  onClick={() => setLaporanPickerOpen(true)}
                   disabled={laporanBusy}
                   className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1.5 disabled:opacity-70"
                   style={{ color: "#374151" }}
@@ -593,6 +597,13 @@ export function SoDetailWorkspace({
           error={completeError}
           onConfirm={() => void confirmComplete()}
           onClose={() => setCompleteSummary(null)}
+        />
+      )}
+
+      {laporanPickerOpen && (
+        <SoLaporanVersiDialog
+          onSelect={(v) => void printLaporan(v)}
+          onCancel={() => setLaporanPickerOpen(false)}
         />
       )}
 

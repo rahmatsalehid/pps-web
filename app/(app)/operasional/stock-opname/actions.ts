@@ -22,6 +22,7 @@ import {
   type SoAccessPayload,
   type SoKategoriParams,
   type SoLabelPageParams,
+  type SoLaporanVersi,
 } from "@/services/stock-opname-v2-service";
 
 async function getToken(): Promise<string | undefined> {
@@ -145,10 +146,13 @@ export async function getSoScanSummaryAction(stockOpnameNo: string) {
   }
 }
 
-export async function getSoLaporanPdfAction(stockOpnameNo: string) {
+export async function getSoLaporanPdfAction(
+  stockOpnameNo: string,
+  versi: SoLaporanVersi = "stock",
+) {
   try {
     const token = await getToken();
-    const base64 = await fetchSoLaporanPdfBase64(token, stockOpnameNo);
+    const base64 = await fetchSoLaporanPdfBase64(token, stockOpnameNo, versi);
     return { ok: true as const, base64 };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

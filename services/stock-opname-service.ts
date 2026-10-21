@@ -30,6 +30,8 @@ export type SoOldListParams = {
   limit?: number;
   search?: string;
   isAscend?: 0 | 1;
+  /** Hanya nomor SO berawalan ini, mis. "AA". */
+  prefix?: string;
 };
 
 export type SoOldLabelRow = {
@@ -252,6 +254,7 @@ export async function fetchSoOldList(
   const search = params.search?.trim();
   if (search) query.push(`search=${encodeURIComponent(search)}`);
   if (params.isAscend !== undefined) query.push(`isAscend=${params.isAscend}`);
+  if (params.prefix) query.push(`prefix=${encodeURIComponent(params.prefix)}`);
   const raw = await v1Fetch<unknown>(
     `/no-stock-opname?${query.join("&")}`,
     t,
@@ -542,4 +545,72 @@ export async function fetchSoOldLabelDetail(
     dateCreate: strOrNull(rec.DateCreate),
     idLokasi: strOrNull(rec.IdLokasi),
   };
+}
+
+// ===== SO Ascend: buat header =====
+
+export type SoAscendWarehouse = { id: number; name: string };
+
+export type SoAscendCategory = {
+  id: number;
+  name: string;
+  families: { id: number; name: string }[];
+};
+
+export type SoAscendOptions = {
+  warehouses: SoAscendWarehouse[];
+  categories: SoAscendCategory[];
+};
+
+export type SoAscendCreateInput = {
+  /** yyyy-mm-dd */
+  tanggal: string;
+  allWarehouses: boolean;
+  warehouseIds: number[];
+  selections: { categoryId: number; familyIds: number[] }[];
+};
+
+export async function fetchSoAscendOptions(
+  token: string | undefined,
+): Promise<SoAscendOptions> {
+  const t = requireToken(token);
+  const raw = await v1Fetch<unknown>(
+    "/ascend/options",
+    t,
+    "Gagal memuat pilihan warehouse & famili Ascend",
+  );
+  const d = asRecord(asRecord(raw).data);
+  return {
+    warehouses: asList(d.warehouses).map((w) => {
+      const r = asRecord(w);
+      return { id: int(r.id), name: str(r.name).trim() };
+    }),
+    categories: asList(d.categories).map((c) => {
+      const r = asRecord(c);
+      return {
+        id: int(r.id),
+        name: str(r.name).trim(),
+        families: asList(r.families).map((f) => {
+          const fr = asRecord(f);
+          return { id: int(fr.id), name: str(fr.name).trim() };
+        }),
+      };
+    }),
+  };
+}
+
+export async function createSoAscend(
+  token: string | undefined,
+  input: SoAscendCreateInput,
+): Promise<{ noSO: string; totalItem: number }> {
+  const t = requireToken(token);
+  const raw = await v1Fetch<unknown>(
+    "/ascend",
+    t,
+    "Gagal membuat Stock Opname Ascend",
+    { method: "POST", body: JSON.stringify(input) },
+    [201],
+  );
+  const d = asRecord(asRecord(raw).data);
+  return { noSO: str(d.noSO), totalItem: int(d.totalItem) };
 }

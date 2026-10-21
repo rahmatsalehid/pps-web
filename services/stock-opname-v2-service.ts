@@ -785,13 +785,16 @@ export async function fetchSoScanSummary(
   );
 }
 
+export type SoLaporanVersi = "stock" | "accounting";
+
 export async function fetchSoLaporanPdfBase64(
   token: string | undefined,
   stockOpnameNo: string,
+  versi: SoLaporanVersi = "stock",
 ): Promise<string> {
   const t = requireToken(token);
   const base = getBackendBaseUrl();
-  const path = `/api/stock-opname-v2/transaksi/${encodeURIComponent(stockOpnameNo)}/laporan/pdf`;
+  const path = `/api/stock-opname-v2/transaksi/${encodeURIComponent(stockOpnameNo)}/laporan/pdf?versi=${versi}`;
   let response: Response;
   try {
     response = await fetch(`${base}${path}`, {

@@ -359,6 +359,16 @@ export function SoOldAscendWorkspace({
           Muat Ulang
         </button>
 
+        <a
+          href={`/operasional/stock-opname-old/${encodeURIComponent(noSO)}/laporan/pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-10 shrink-0 items-center rounded-lg border px-3 text-xs font-semibold text-[#0D47A1] hover:bg-blue-50"
+          style={{ borderColor: "#90CAF9" }}
+        >
+          Cetak Laporan
+        </a>
+
         <button
           type="button"
           onClick={() => void onSave()}
