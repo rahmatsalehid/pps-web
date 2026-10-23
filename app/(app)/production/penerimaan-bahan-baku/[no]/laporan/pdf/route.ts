@@ -115,6 +115,7 @@ async function buildPdf(rows: PbbLaporanRow[]): Promise<Uint8Array> {
     centered(page, String(r.jumlahSak), COLS[2], COLS[3], c);
     centered(page, fmtNum(r.berat), COLS[3], COLS[4], c);
     centered(page, r.kondisi ?? "", COLS[4], COLS[5], c);
+    if (r.tenggelam != null) centered(page, `${fmtNum(r.tenggelam)}%`, COLS[5], COLS[6], c);
     top += ROW_H;
   });
 

@@ -11,6 +11,8 @@ import {
 import type {
   ReturDetail,
   ReturItem,
+  ReturItemDecision,
+  ReturItemDecisionInput,
   ReturTurnover,
 } from "@/services/retur-v3-service";
 import {
@@ -59,9 +61,9 @@ export function ReturV3DetailPanel({
   const [reloadKey, setReloadKey] = useState(0);
   const [scanOpen, setScanOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
-  const [decideFor, setDecideFor] = useState<"DIGANTI" | "TIDAK_DIGANTI" | null>(
-    null,
-  );
+  const [decideChoices, setDecideChoices] = useState<
+    ReturItemDecisionInput[] | null
+  >(null);
   const [completeOpen, setCompleteOpen] = useState(false);
   const [rejectItem, setRejectItem] = useState<ReturItem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -103,15 +105,16 @@ export function ReturV3DetailPanel({
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
-  async function handleDecide(decision: "DIGANTI" | "TIDAK_DIGANTI") {
+  async function handleDecide(choices: ReturItemDecisionInput[]) {
     setBusy(true);
-    const res = await decideReturAction(noRetur, decision);
+    const res = await decideReturAction(noRetur, choices);
     setBusy(false);
     if (!res.ok) {
+      setDecideChoices(null);
       showNotice(res.error);
       return;
     }
-    setDecideFor(null);
+    setDecideChoices(null);
     reload();
     onChanged();
   }
@@ -192,9 +195,11 @@ export function ReturV3DetailPanel({
     items.every((i) => i.hasGeneratedLabel) &&
     outputs.length > 0 &&
     outputs.every((o) => o.hasBeenPrinted);
+  // Turnover (pickup pengganti) hanya untuk item yang diputuskan DIGANTI.
+  const turnoverItems = items.filter((i) => i.decision === "DIGANTI");
   const allItemsFulfilled =
-    items.length > 0 &&
-    items.every((i) => turnoverById.get(i.idItem)?.isFulfilled === true);
+    turnoverItems.length > 0 &&
+    turnoverItems.every((i) => turnoverById.get(i.idItem)?.isFulfilled === true);
   const canComplete =
     header.isDiganti && !header.isComplete && allItemsFulfilled;
 
@@ -237,7 +242,7 @@ export function ReturV3DetailPanel({
             items={items}
             canDecide={canDecide}
             busy={busy}
-            onDecide={(d) => setDecideFor(d)}
+            onSubmit={(choices) => setDecideChoices(choices)}
           />
         )}
 
@@ -265,7 +270,7 @@ export function ReturV3DetailPanel({
           <>
             {step1Complete ? (
               <TurnoverSection
-                items={items}
+                items={turnoverItems}
                 turnoverById={turnoverById}
                 stepNumber={2}
                 allFulfilled={allItemsFulfilled}
@@ -346,14 +351,14 @@ export function ReturV3DetailPanel({
         </div>
       )}
 
-      {decideFor && (
+      {decideChoices && (
         <ConfirmDialog
           title="Konfirmasi Keputusan"
-          message={`Tetapkan keputusan retur ini sebagai "${decideFor === "DIGANTI" ? "DIGANTI" : "TIDAK DIGANTI"}"? Keputusan ini tidak bisa diubah kembali ke Pending.`}
-          confirmLabel="Ya, Tetapkan"
+          message={`Simpan keputusan retur ini? ${decideChoices.filter((c) => c.decision === "DIGANTI").length} item DIGANTI, ${decideChoices.filter((c) => c.decision === "TIDAK_DIGANTI").length} item TIDAK DIGANTI. Data in-transit akan dikirim ke ERP Ascend dan keputusan tidak bisa diubah kembali ke Pending.`}
+          confirmLabel="Ya, Simpan"
           busy={busy}
-          onCancel={() => setDecideFor(null)}
-          onConfirm={() => void handleDecide(decideFor)}
+          onCancel={() => setDecideChoices(null)}
+          onConfirm={() => void handleDecide(decideChoices)}
         />
       )}
 
@@ -412,17 +417,48 @@ function PendingSection({
   items,
   canDecide,
   busy,
-  onDecide,
+  onSubmit,
 }: {
   items: ReturItem[];
   canDecide: boolean;
   busy: boolean;
-  onDecide: (d: "DIGANTI" | "TIDAK_DIGANTI") => void;
+  onSubmit: (choices: ReturItemDecisionInput[]) => void;
 }) {
+  // Pilihan per item hanya di client; baru dikirim saat "Simpan Keputusan".
+  const [choices, setChoices] = useState<Record<number, ReturItemDecision>>({});
+  const chosenCount = items.filter((it) => choices[it.idItem]).length;
+  const allChosen = items.length > 0 && chosenCount === items.length;
+
+  function setAll(decision: ReturItemDecision) {
+    setChoices(Object.fromEntries(items.map((it) => [it.idItem, decision])));
+  }
+
   return (
     <div className="overflow-hidden rounded-[10px] border bg-white" style={{ borderColor: BORDER }}>
-      <div className="px-3.5 py-3">
-        <p className="text-[13.5px] font-bold text-[#1A1D23]">Item Retur</p>
+      <div className="flex items-center gap-2 px-3.5 py-3">
+        <p className="min-w-0 flex-1 text-[13.5px] font-bold text-[#1A1D23]">Item Retur</p>
+        {canDecide && items.length > 0 && (
+          <>
+            <button
+              type="button"
+              onClick={() => setAll("DIGANTI")}
+              disabled={busy}
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50"
+              style={{ color: PRIMARY, border: `1px solid ${PRIMARY}` }}
+            >
+              Semua Diganti
+            </button>
+            <button
+              type="button"
+              onClick={() => setAll("TIDAK_DIGANTI")}
+              disabled={busy}
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50"
+              style={{ color: "#E65100", border: "1px solid #FFB74D" }}
+            >
+              Semua Tidak
+            </button>
+          </>
+        )}
       </div>
       <div className="border-t" style={{ borderColor: BORDER }}>
         {items.length === 0 ? (
@@ -446,6 +482,44 @@ function PendingSection({
                 {it.pcs} pcs
               </p>
               <KategoriChip kategoriInput={it.kategoriInput} />
+              {canDecide && (
+                <div className="flex shrink-0 gap-1 pl-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setChoices((c) => ({ ...c, [it.idItem]: "TIDAK_DIGANTI" }))
+                    }
+                    disabled={busy}
+                    aria-pressed={choices[it.idItem] === "TIDAK_DIGANTI"}
+                    className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold disabled:opacity-50"
+                    style={
+                      choices[it.idItem] === "TIDAK_DIGANTI"
+                        ? { backgroundColor: "#E65100", color: "#fff", border: "1px solid #E65100" }
+                        : { color: "#E65100", border: "1px solid #FFB74D" }
+                    }
+                  >
+                    <BlockIcon className="h-3.5 w-3.5" />
+                    Tidak
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setChoices((c) => ({ ...c, [it.idItem]: "DIGANTI" }))
+                    }
+                    disabled={busy}
+                    aria-pressed={choices[it.idItem] === "DIGANTI"}
+                    className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-semibold disabled:opacity-50"
+                    style={
+                      choices[it.idItem] === "DIGANTI"
+                        ? { backgroundColor: PRIMARY, color: "#fff", border: `1px solid ${PRIMARY}` }
+                        : { color: PRIMARY, border: `1px solid ${PRIMARY}` }
+                    }
+                  >
+                    <AutoRenewIcon className="h-3.5 w-3.5" />
+                    Diganti
+                  </button>
+                </div>
+              )}
             </div>
           ))
         )}
@@ -453,25 +527,25 @@ function PendingSection({
 
       {canDecide && (
         <div className="flex items-center gap-2.5 border-t p-3.5" style={{ borderColor: BORDER }}>
+          <p className="shrink-0 text-xs font-semibold text-[#6B7280]">
+            {chosenCount}/{items.length} dipilih
+          </p>
           <button
             type="button"
-            onClick={() => onDecide("TIDAK_DIGANTI")}
-            disabled={busy}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-semibold disabled:opacity-50"
-            style={{ color: "#E65100", border: "1px solid #FFB74D" }}
-          >
-            <BlockIcon className="h-4 w-4" />
-            Tidak Diganti
-          </button>
-          <button
-            type="button"
-            onClick={() => onDecide("DIGANTI")}
-            disabled={busy}
+            onClick={() =>
+              onSubmit(
+                items.map((it) => ({
+                  idItem: it.idItem,
+                  decision: choices[it.idItem],
+                })),
+              )
+            }
+            disabled={busy || !allChosen}
             className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-white disabled:opacity-50"
             style={{ backgroundColor: PRIMARY }}
           >
-            <AutoRenewIcon className="h-4 w-4" />
-            Diganti
+            {busy ? <Loader2Icon className="h-4 w-4 animate-spin" /> : <CheckIcon className="h-4 w-4" />}
+            Proses
           </button>
         </div>
       )}

@@ -2,6 +2,13 @@ import { apiFetchAuth, ApiRequestError } from "@/services/api";
 
 export type ReturStatus = "PENDING" | "DIGANTI" | "TIDAK_DIGANTI";
 
+export type ReturItemDecision = "DIGANTI" | "TIDAK_DIGANTI";
+
+export type ReturItemDecisionInput = {
+  idItem: number;
+  decision: ReturItemDecision;
+};
+
 export type ReturHeader = {
   noRetur: string;
   tanggal: string | null;
@@ -39,6 +46,8 @@ export type ReturItem = {
   generatedLabelCode: string | null;
   hasGeneratedLabel: boolean;
   isReject: boolean;
+  /** Keputusan per item; null = belum diputuskan. */
+  decision: ReturItemDecision | null;
   turnoverTargetPcs: number | null;
   turnoverScannedPcs: number | null;
   turnoverRemainingPcs: number | null;
@@ -256,6 +265,11 @@ function parseHeader(raw: Record<string, unknown>): ReturHeader {
   };
 }
 
+function parseItemDecision(v: unknown): ReturItemDecision | null {
+  const s = asStr(v).toUpperCase();
+  return s === "DIGANTI" || s === "TIDAK_DIGANTI" ? s : null;
+}
+
 function parseItem(raw: Record<string, unknown>): ReturItem {
   const generated =
     strOr(
@@ -288,6 +302,7 @@ function parseItem(raw: Record<string, unknown>): ReturItem {
     generatedLabelCode: generated,
     hasGeneratedLabel: generated !== null,
     isReject: asStr(raw["KategoriInput"] ?? raw["kategoriInput"]).toUpperCase() === "REJECT",
+    decision: parseItemDecision(raw["Decision"] ?? raw["decision"]),
     turnoverTargetPcs: target,
     turnoverScannedPcs: scanned,
     turnoverRemainingPcs: asIntOrNull(
@@ -570,13 +585,13 @@ export async function addReturItems(
 export async function decideRetur(
   token: string | undefined,
   noRetur: string,
-  decision: "DIGANTI" | "TIDAK_DIGANTI",
+  items: ReturItemDecisionInput[],
 ): Promise<void> {
   const t = requireToken(token);
   const res = await apiFetchAuth<{ success?: boolean; message?: string }>(
     `/retur-v3/${encodeURIComponent(noRetur)}/decision`,
     t,
-    { method: "PATCH", body: JSON.stringify({ decision }) },
+    { method: "PATCH", body: JSON.stringify({ items }) },
   );
   await expectOk(res.status, res.data, "Gagal menetapkan keputusan");
 }

@@ -36,7 +36,11 @@ export async function runLaporanAction(
       return { ok: false as const, error: "Laporan tidak dikenal" };
     }
     const token = await getToken();
-    const data = await fetchLaporan(token, spec.endpoint, params);
+    const data = await fetchLaporan(
+      token,
+      spec.endpoint || spec.excelEndpoint || "",
+      params,
+    );
     return { ok: true as const, data };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

@@ -26,7 +26,8 @@ export type LaporanSpec = {
   endpoint: string;
   fields: LaporanField[];
   kind?: "grid" | "pdf";
-  exportKind?: "csv" | "excel";
+  /** Untuk laporan PDF: endpoint JSON yang dipakai tombol Export Excel. */
+  excelEndpoint?: string;
 };
 
 export type LaporanItem = {
@@ -300,15 +301,13 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
   "stok-gilingan": stokSpec("stok-gilingan", "Stok Gilingan", "gilingan"),
   "stok-mixer": stokSpec("stok-mixer", "Stok Mixer (Per Jenis)", "mixer"),
   "stok-furniture-wip": stokSpec("stok-furniture-wip", "Stok Furniture WIP", "furniture-wip"),
-  "stok-barang-jadi": {
-    ...stokSpec("stok-barang-jadi", "Stok Barang Jadi", "barang-jadi"),
-    exportKind: "excel",
-  },
+  "stok-barang-jadi": stokSpec("stok-barang-jadi", "Stok Barang Jadi", "barang-jadi"),
   "stok-barang-jadi-v2": {
     kode: "stok-barang-jadi-v2",
     title: "Stock Barang Jadi V2",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/laporan/barang-jadi/stok-v2",
     fields: [{ key: "tglAkhir", label: "Tanggal", type: "date", default: "today" }],
   },
   "stok-reject": {
@@ -386,6 +385,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Hasil Produksi Barang Jadi",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/laporan/hasil-produksi",
     fields: MUTASI_FIELDS,
   },
   "produktivitas-washing": {
@@ -405,6 +405,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Laporan Bongkar Susun",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/bongkar-susun-v2/laporan",
     fields: [
       { key: "startDate", label: "Tanggal Awal", type: "date", default: "monthStart" },
       { key: "endDate", label: "Tanggal Akhir", type: "date", default: "today" },
@@ -415,6 +416,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Laporan Sortir Reject",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/sortir-reject-v2/laporan",
     fields: [
       { key: "startDate", label: "Tanggal Awal", type: "date", default: "monthStart" },
       { key: "endDate", label: "Tanggal Akhir", type: "date", default: "today" },
@@ -425,6 +427,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Stok Broker QC",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/laporan/broker/stok-qc",
     fields: [{ key: "tglAkhir", label: "Tanggal", type: "date", default: "today" }],
   },
   "stok-barang-dagang": {
@@ -432,6 +435,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Laporan Stok Barang Dagang",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/laporan/barang-dagang/stok",
     fields: [
       { key: "tglAkhir", label: "Tanggal Akhir", type: "date", default: "today" },
       {
@@ -448,6 +452,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     title: "Stock Barang Dagang V2",
     endpoint: "",
     kind: "pdf",
+    excelEndpoint: "/laporan/barang-dagang/stok-v2",
     fields: [
       { key: "tglAkhir", label: "Tanggal Akhir", type: "date", default: "today" },
       {

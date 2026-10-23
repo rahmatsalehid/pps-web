@@ -19,6 +19,7 @@ import {
   undoReturScan,
   type FetchReturListParams,
   type ReturCreateInput,
+  type ReturItemDecisionInput,
   type ReturItemInput,
 } from "@/services/retur-v3-service";
 import {
@@ -98,11 +99,11 @@ export async function createReturAction(input: {
 
 export async function decideReturAction(
   noRetur: string,
-  decision: "DIGANTI" | "TIDAK_DIGANTI",
+  items: ReturItemDecisionInput[],
 ) {
   try {
     const token = await getToken();
-    await decideRetur(token, noRetur, decision);
+    await decideRetur(token, noRetur, items);
     return { ok: true as const };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

@@ -138,7 +138,15 @@ export function LbdHeaderTable({
                       h.IsPartial ? "text-red-600" : "text-[#172B4D]"
                     }`}
                   >
-                    {fmtPcs(h.Qty)}
+                    {fmtPcs(h.IsPartial ? h.QtySisa : h.Qty)}
+                    {h.IsPartial && (
+                      <span
+                        title="Label partial"
+                        className="ml-1.5 inline-block rounded bg-red-100 px-1 text-[10px] font-extrabold text-red-600"
+                      >
+                        P
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-[#44546F]">{h.NoPenerimaan ?? "-"}</td>
                   <td className="px-3 py-2 text-center text-[#44546F]">

@@ -7,6 +7,8 @@ export type LbdHeader = {
   IdBarangDagang: number | null;
   NamaBarangDagang: string | null;
   Qty: number | null;
+  /** Qty setelah dikurangi partial (sama dengan Qty bila bukan partial). */
+  QtySisa: number | null;
   Keterangan: string | null;
   IsPartial: boolean;
   Used: boolean;
@@ -56,6 +58,7 @@ function parseHeader(r: Record<string, unknown>): LbdHeader {
     IdBarangDagang: numOrNull(r.IdBarangDagang),
     NamaBarangDagang: strOrNull(r.NamaBarangDagang),
     Qty: numOrNull(r.Qty),
+    QtySisa: numOrNull(r.QtySisa ?? r.Qty),
     Keterangan: strOrNull(r.Keterangan),
     IsPartial: bool(r.IsPartial),
     Used: bool(r.Used),

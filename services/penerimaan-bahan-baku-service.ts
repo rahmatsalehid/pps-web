@@ -535,6 +535,7 @@ export type PbbLaporanRow = {
   jumlahSak: number;
   beratTimbangan: number;
   berat: number;
+  tenggelam: number | null;
 };
 
 export async function fetchPbbLaporan(
@@ -562,6 +563,7 @@ export async function fetchPbbLaporan(
       jumlahSak: asInt(j["JumlahSak"]),
       beratTimbangan: asFloat(j["BeratTimbangan"]),
       berat: asFloat(j["Berat"]),
+      tenggelam: j["Tenggelam"] == null ? null : asFloat(j["Tenggelam"]),
     };
   });
 }

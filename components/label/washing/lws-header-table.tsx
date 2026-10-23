@@ -177,6 +177,11 @@ export function LwsHeaderTable({
                 <tr
                   key={h.NoWashing}
                   onClick={() => onSelect(h.NoWashing)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    onSelect(h.NoWashing);
+                    onOpenPopover(h, e.clientX, e.clientY);
+                  }}
                   className="cursor-pointer border-b border-[#F1F2F4] transition hover:bg-[#F8FAFD]"
                   style={
                     selected

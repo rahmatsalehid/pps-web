@@ -40,31 +40,6 @@ function resolveDefault(field: LaporanField): string {
   return field.default;
 }
 
-function toCsv(data: LaporanData): string {
-  const esc = (v: unknown): string => {
-    const s = v == null ? "" : String(v);
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  const head = data.columns.map((c) => esc(c.label)).join(",");
-  const body = data.rows
-    .map((row) => data.columns.map((c) => esc(row[c.key])).join(","))
-    .join("\r\n");
-  const bom = String.fromCharCode(0xfeff);
-  return `${bom}${head}\r\n${body}`;
-}
-
-function exportCsv(filename: string, data: LaporanData) {
-  const blob = new Blob([toCsv(data)], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 function cellText(value: unknown): string {
   if (value == null) return "";
   if (typeof value === "number") {
@@ -75,7 +50,7 @@ function cellText(value: unknown): string {
 
 export function LaporanViewer({ spec }: { spec: LaporanSpec }) {
   const isPdf = spec.kind === "pdf";
-  const exportLabel = spec.exportKind === "excel" ? "EXPORT EXCEL" : "EXPORT CSV";
+  const exportLabel = "EXPORT EXCEL";
   const [values, setValues] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
     for (const field of spec.fields) init[field.key] = resolveDefault(field);
@@ -143,6 +118,22 @@ export function LaporanViewer({ spec }: { spec: LaporanSpec }) {
     }
     setData(res.data);
     setRan(true);
+  }
+
+  async function exportPdfSpecExcel() {
+    setLoading(true);
+    setError(null);
+    const res = await runLaporanAction(spec.kode, values);
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    if (res.data.rows.length === 0) {
+      setError("Tidak ada data untuk diekspor");
+      return;
+    }
+    exportLaporanXlsx(`${spec.kode}-${todayStr()}.xlsx`, res.data);
   }
 
   return (
@@ -229,7 +220,23 @@ export function LaporanViewer({ spec }: { spec: LaporanSpec }) {
             >
               TAMPILKAN
             </button>
-          ) : (
+          ) : null}
+
+          {isPdf && spec.excelEndpoint && (
+            <button
+              type="button"
+              title="Unduh data laporan sebagai file Excel (.xlsx)"
+              onClick={() => void exportPdfSpecExcel()}
+              disabled={loading}
+              className="flex items-center gap-2 rounded-lg border px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              style={{ borderColor: BORDER }}
+            >
+              {loading && <Loader2Icon className="h-4 w-4 animate-spin" />}
+              EXPORT EXCEL
+            </button>
+          )}
+
+          {isPdf ? null : (
             <>
               <button
                 type="button"
@@ -245,18 +252,10 @@ export function LaporanViewer({ spec }: { spec: LaporanSpec }) {
 
               <button
                 type="button"
-                title={
-                  spec.exportKind === "excel"
-                    ? "Unduh data laporan sebagai file Excel (.xlsx)"
-                    : "Unduh data laporan sebagai file CSV"
-                }
+                title="Unduh data laporan sebagai file Excel (.xlsx)"
                 onClick={() => {
                   if (!data) return;
-                  if (spec.exportKind === "excel") {
-                    exportLaporanXlsx(`${spec.kode}-${todayStr()}.xlsx`, data);
-                  } else {
-                    exportCsv(`${spec.kode}-${todayStr()}.csv`, data);
-                  }
+                  exportLaporanXlsx(`${spec.kode}-${todayStr()}.xlsx`, data);
                 }}
                 disabled={!data || data.rows.length === 0}
                 className="rounded-lg border px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"

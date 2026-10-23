@@ -178,6 +178,11 @@ export function LmxHeaderTable({
                 <tr
                   key={h.NoMixer}
                   onClick={() => onSelect(h.NoMixer)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    onSelect(h.NoMixer);
+                    onOpenPopover(h, e.clientX, e.clientY);
+                  }}
                   className="cursor-pointer border-b border-[#F1F2F4] transition hover:bg-[#F8FAFD]"
                   style={selected ? { backgroundColor: "#E9F2FF" } : undefined}
                 >

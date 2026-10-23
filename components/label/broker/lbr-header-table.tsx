@@ -176,6 +176,11 @@ export function LbrHeaderTable({
                 <tr
                   key={h.NoBroker}
                   onClick={() => onSelect(h.NoBroker)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    onSelect(h.NoBroker);
+                    onOpenPopover(h, e.clientX, e.clientY);
+                  }}
                   className="cursor-pointer border-b border-[#F1F2F4] transition hover:bg-[#F8FAFD]"
                   style={selected ? { backgroundColor: "#E9F2FF" } : undefined}
                 >
