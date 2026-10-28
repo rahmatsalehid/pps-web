@@ -102,6 +102,7 @@ const MSTSDM: NavItem[] = [
   { label: "Master Operator & Regu", href: "/master/operator-regu", icon: UsersIcon },
   { label: "Master Mesin Produksi", href: "/master/mesin-produksi", icon: CogIcon, perm: "datamastermesin:read" },
   { label: "Master Barang", href: "/master/barang", icon: BoxIcon, perm: "datamasterbarang:read" },
+  { label: "Master Supplier", href: "/master/supplier", icon: TruckIcon, perm: "datamastersupplier:read" },
   { label: "Master Cetakan", href: "/master/cetakan", icon: LayersIcon },
   { label: "Master Formula", href: "/master/formula", icon: ClipboardListIcon },
   { label: "Blok & Lokasi", href: "/master/blok-lokasi", icon: MapIcon }

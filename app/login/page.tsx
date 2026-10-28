@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
+import { utamaFont } from "./fonts";
 
 export const metadata: Metadata = {
   title: "Masuk — PPS",
@@ -15,16 +16,19 @@ export default function LoginPage() {
 
       {/* Kartu login — tanpa backdrop-blur (iOS Safari: blur bisa memblokir tap) */}
       <div className="w-full max-w-sm rounded-3xl border border-white/25 bg-white/85 p-7 shadow-2xl">
-        <div className="mb-6 flex flex-col items-center">
+        <div className="mb-5 text-center">
+          {/* Logo ditampilkan utuh (tanpa crop), sama seperti login WPS. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo2.png"
+            src="/logo-pps.png"
             alt="PPS Logo"
-            className="mb-8 h-20 w-20 rounded-2xl object-contain shadow-lg"
+            className="mx-auto h-36 w-auto max-w-[290px] object-contain drop-shadow-lg sm:h-44"
           />
-          <span className="text-center">
-            <span className="block text-xs text-slate-700">Plastic Production System</span>
-          </span>
+          <p
+            className={`${utamaFont.className} mt-1 text-base font-semibold tracking-wide text-slate-700 sm:text-lg`}
+          >
+            Plastic Production System
+          </p>
         </div>
 
         <LoginForm />

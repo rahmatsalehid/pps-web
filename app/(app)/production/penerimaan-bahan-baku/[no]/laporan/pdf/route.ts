@@ -30,6 +30,10 @@ function fmtNum(n: number): string {
   return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(n);
 }
 
+function fmtWeight(n: number): string {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.trunc(n));
+}
+
 function json(message: string, status: number) {
   return new Response(JSON.stringify({ message }), {
     status,
@@ -113,7 +117,7 @@ async function buildPdf(rows: PbbLaporanRow[]): Promise<Uint8Array> {
     centered(page, String(i + 1), COLS[0], COLS[1], c);
     text(page, r.jenis ?? "", COLS[1] + 3, c);
     centered(page, String(r.jumlahSak), COLS[2], COLS[3], c);
-    centered(page, fmtNum(r.berat), COLS[3], COLS[4], c);
+    centered(page, fmtWeight(r.berat), COLS[3], COLS[4], c);
     centered(page, r.kondisi ?? "", COLS[4], COLS[5], c);
     if (r.tenggelam != null) centered(page, `${fmtNum(r.tenggelam)}%`, COLS[5], COLS[6], c);
     top += ROW_H;
@@ -121,14 +125,14 @@ async function buildPdf(rows: PbbLaporanRow[]): Promise<Uint8Array> {
 
   // Baris total (tanpa garis pemisah antara kolom No dan Jenis)
   const totSak = rows.reduce((s, r) => s + r.jumlahSak, 0);
-  const totBerat = rows.reduce((s, r) => s + r.berat, 0);
+  const totBerat = rows.reduce((s, r) => s + Math.trunc(r.berat), 0);
   const c = top + ROW_H / 2;
   vline(page, COLS[0], top, top + ROW_H);
   for (const x of COLS.slice(2)) vline(page, x, top, top + ROW_H);
   hline(page, COLS[0], COLS[8], top + ROW_H);
   centered(page, "Total", COLS[0], COLS[2], c, bold);
   centered(page, String(totSak), COLS[2], COLS[3], c, bold);
-  centered(page, fmtNum(totBerat), COLS[3], COLS[4], c, bold);
+  centered(page, fmtWeight(totBerat), COLS[3], COLS[4], c, bold);
   top += ROW_H;
 
   // Tanda tangan
@@ -145,8 +149,21 @@ async function buildPdf(rows: PbbLaporanRow[]): Promise<Uint8Array> {
   return doc.save();
 }
 
+async function buildSeparatedPdf(groups: PbbLaporanRow[][]): Promise<Uint8Array> {
+  const result = await PDFDocument.create();
+  const documents = await Promise.all(groups.map((group) => buildPdf(group)));
+
+  for (const bytes of documents) {
+    const source = await PDFDocument.load(bytes);
+    const pages = await result.copyPages(source, source.getPageIndices());
+    pages.forEach((page) => result.addPage(page));
+  }
+
+  return result.save();
+}
+
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ no: string }> },
 ) {
   const { no: raw } = await params;
@@ -162,15 +179,31 @@ export async function GET(
   } catch (e) {
     return json(e instanceof Error ? e.message : "Gagal memuat laporan", 502);
   }
+
+  const noBahanBaku = new URL(request.url).searchParams.get("noBahanBaku")?.trim();
+  if (noBahanBaku) {
+    rows = rows.filter((row) => row.noBahanBaku === noBahanBaku);
+  }
   if (rows.length === 0) return json("Belum ada data", 404);
 
-  const pdf = await buildPdf(rows);
+  const grouped = new Map<string, PbbLaporanRow[]>();
+  rows.forEach((row) => {
+    const group = grouped.get(row.noBahanBaku) ?? [];
+    group.push(row);
+    grouped.set(row.noBahanBaku, group);
+  });
+  const groups = noBahanBaku ? [rows] : [...grouped.values()];
+  const pdf = await buildSeparatedPdf(groups.filter((group) => group.length > 0));
   const safeName = noPenerimaan.replace(/[^A-Za-z0-9_-]+/g, "-") || "laporan";
+  const safeBahanBaku = noBahanBaku?.replace(/[^A-Za-z0-9_-]+/g, "-");
+  const filename = safeBahanBaku
+    ? `Form-Penerimaan-Bahan-Baku-${safeName}-${safeBahanBaku}.pdf`
+    : `Form-Penerimaan-Bahan-Baku-${safeName}.pdf`;
   return new Response(Buffer.from(pdf), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="Form-Penerimaan-Bahan-Baku-${safeName}.pdf"`,
+      "Content-Disposition": `inline; filename="${filename}"`,
       "Cache-Control": "no-store",
     },
   });

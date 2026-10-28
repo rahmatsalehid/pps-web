@@ -46,6 +46,10 @@ export function PbbLaporanDialog({
   );
 
   function print() {
+    if (!rows?.length) return;
+
+    // Satu PDF berisi form terpisah untuk setiap nomor bahan baku.
+    // Ini menghindari laporan kedua diblokir sebagai popup oleh browser.
     window.open(`/production/penerimaan-bahan-baku/${encodeURIComponent(noPenerimaan)}/laporan/pdf`, "_blank");
   }
 

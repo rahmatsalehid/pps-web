@@ -250,6 +250,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     kode: "stok-bahan-baku",
     title: "Stok Bahan Baku",
     endpoint: "/laporan/bahan-baku/stok",
+    kind: "pdf",
     fields: [
       { key: "tglAkhir", label: "Tanggal", type: "date", default: "today" },
       {
