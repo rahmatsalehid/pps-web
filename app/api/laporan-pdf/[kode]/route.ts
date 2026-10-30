@@ -21,6 +21,10 @@ const PDF_SOURCES: Record<string, (search: string) => string> = {
     `${BACKEND_API_URL}/api/laporan/barang-dagang/stok/pdf${search}`,
   "stok-barang-dagang-v2": (search) =>
     `${BACKEND_API_URL}/api/laporan/barang-dagang/stok-v2/pdf${search}`,
+  "stok-washing": (search) =>
+    `${BACKEND_API_URL}/api/laporan/stok/washing/pdf${search}`,
+  "stok-broker": (search) =>
+    `${BACKEND_API_URL}/api/laporan/stok/broker/pdf${search}`,
   "stok-bahan-baku": (search) =>
     `${BACKEND_API_URL}/api/laporan/bahan-baku/stok/pdf${search}`,
 };
