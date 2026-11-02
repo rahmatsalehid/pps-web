@@ -265,6 +265,10 @@ export function ReturV3Workspace({
             canUpdate={canUpdate}
             canDecide={canDecide}
             onChanged={refresh}
+            onDeleted={() => {
+              setSelected(null);
+              refresh();
+            }}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-gray-400">

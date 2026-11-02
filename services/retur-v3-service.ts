@@ -46,6 +46,7 @@ export type ReturItem = {
   generatedLabelCode: string | null;
   hasGeneratedLabel: boolean;
   isReject: boolean;
+  remark: string | null;
   /** Keputusan per item; null = belum diputuskan. */
   decision: ReturItemDecision | null;
   turnoverTargetPcs: number | null;
@@ -124,6 +125,8 @@ export type ReturItemInput = {
   idJenis: number;
   pcs: number;
   kategoriInput: string;
+  /** Catatan item (opsional, maks 255) — dikirim ke AR_SalesReturnTransitDetails.Remarks. */
+  remark?: string;
 };
 
 export type ReturScanSuggestion = {
@@ -302,6 +305,7 @@ function parseItem(raw: Record<string, unknown>): ReturItem {
     generatedLabelCode: generated,
     hasGeneratedLabel: generated !== null,
     isReject: asStr(raw["KategoriInput"] ?? raw["kategoriInput"]).toUpperCase() === "REJECT",
+    remark: strOr(raw["Remark"] ?? raw["remark"], "").trim() || null,
     decision: parseItemDecision(raw["Decision"] ?? raw["decision"]),
     turnoverTargetPcs: target,
     turnoverScannedPcs: scanned,
@@ -687,6 +691,33 @@ export async function undoReturScan(
     { method: "DELETE" },
   );
   await expectOk(res.status, res.data, "Gagal membatalkan scan");
+}
+
+export async function deleteRetur(
+  token: string | undefined,
+  noRetur: string,
+): Promise<void> {
+  const t = requireToken(token);
+  const res = await apiFetchAuth<{ success?: boolean; message?: string }>(
+    `/retur-v3/${encodeURIComponent(noRetur)}`,
+    t,
+    { method: "DELETE" },
+  );
+  await expectOk(res.status, res.data, "Gagal menghapus retur");
+}
+
+export async function deleteReturItem(
+  token: string | undefined,
+  noRetur: string,
+  idItem: number,
+): Promise<void> {
+  const t = requireToken(token);
+  const res = await apiFetchAuth<{ success?: boolean; message?: string }>(
+    `/retur-v3/${encodeURIComponent(noRetur)}/items/${idItem}`,
+    t,
+    { method: "DELETE" },
+  );
+  await expectOk(res.status, res.data, "Gagal menghapus item");
 }
 
 export async function completeRetur(

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   completeReturAction,
   decideReturAction,
+  deleteReturAction,
+  deleteReturItemAction,
   generateReturLabelAction,
   getReturDetailAction,
   undoReturScanAction,
@@ -21,6 +23,7 @@ import {
   LockIcon,
   QrCodeIcon,
   RotateCcwIcon,
+  TrashIcon,
   TruckIcon,
   X,
   XIcon,
@@ -48,12 +51,15 @@ export function ReturV3DetailPanel({
   canUpdate,
   canDecide,
   onChanged,
+  onDeleted,
 }: {
   noRetur: string;
   canUpdate: boolean;
   canDecide: boolean;
   /** Header list perlu dimuat ulang (keputusan/scan/kirim mengubah status). */
   onChanged: () => void;
+  /** Retur sudah dihapus — panel perlu ditutup dan list dimuat ulang. */
+  onDeleted: () => void;
 }) {
   const [detail, setDetail] = useState<ReturDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +72,8 @@ export function ReturV3DetailPanel({
   >(null);
   const [completeOpen, setCompleteOpen] = useState(false);
   const [rejectItem, setRejectItem] = useState<ReturItem | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteItemTarget, setDeleteItemTarget] = useState<ReturItem | null>(null);
   const [busy, setBusy] = useState(false);
   const [generating, setGenerating] = useState<Set<number>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
@@ -140,6 +148,31 @@ export function ReturV3DetailPanel({
 
   async function handleUndo(idTurnover: number) {
     const res = await undoReturScanAction(noRetur, idTurnover);
+    if (!res.ok) {
+      showNotice(res.error);
+      return;
+    }
+    reload();
+    onChanged();
+  }
+
+  async function handleDeleteRetur() {
+    setBusy(true);
+    const res = await deleteReturAction(noRetur);
+    setBusy(false);
+    setDeleteOpen(false);
+    if (!res.ok) {
+      showNotice(res.error);
+      return;
+    }
+    onDeleted();
+  }
+
+  async function handleDeleteItem(item: ReturItem) {
+    setBusy(true);
+    const res = await deleteReturItemAction(noRetur, item.idItem);
+    setBusy(false);
+    setDeleteItemTarget(null);
     if (!res.ok) {
       showNotice(res.error);
       return;
@@ -227,6 +260,17 @@ export function ReturV3DetailPanel({
                 .join(" · ")}
             </p>
           </div>
+          {canUpdate && header.isPending && (
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              className="rounded p-1.5 text-[#EF5350] hover:bg-red-50"
+              title="Hapus retur"
+              aria-label="Hapus retur"
+            >
+              <TrashIcon className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={reload}
@@ -241,8 +285,10 @@ export function ReturV3DetailPanel({
           <PendingSection
             items={items}
             canDecide={canDecide}
+            canUpdate={canUpdate}
             busy={busy}
             onSubmit={(choices) => setDecideChoices(choices)}
+            onDeleteItem={(item) => setDeleteItemTarget(item)}
           />
         )}
 
@@ -256,7 +302,11 @@ export function ReturV3DetailPanel({
             canUpdate={canUpdate}
             generating={generating}
             onGenerate={(item) => {
-              if (item.kategoriInput === "REJECT") {
+              // Barang dagang rusak tetap label barang dagang (tanpa dialog reject).
+              if (
+                item.kategoriInput === "REJECT" &&
+                item.kodeKategori !== "barangdagang"
+              ) {
                 setRejectItem(item);
                 return;
               }
@@ -362,6 +412,30 @@ export function ReturV3DetailPanel({
         />
       )}
 
+      {deleteOpen && (
+        <ConfirmDialog
+          title="Hapus Retur Ini?"
+          message={`Retur ${header.noRetur} beserta seluruh itemnya akan dihapus permanen. Aksi ini tidak dapat dibatalkan.`}
+          confirmLabel="Ya, Hapus"
+          confirmColor="#EF5350"
+          busy={busy}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={() => void handleDeleteRetur()}
+        />
+      )}
+
+      {deleteItemTarget && (
+        <ConfirmDialog
+          title="Hapus Item?"
+          message={`Item ${namaOf(deleteItemTarget)} (${deleteItemTarget.pcs} pcs) akan dihapus permanen dari retur ini.`}
+          confirmLabel="Ya, Hapus"
+          confirmColor="#EF5350"
+          busy={busy}
+          onCancel={() => setDeleteItemTarget(null)}
+          onConfirm={() => void handleDeleteItem(deleteItemTarget)}
+        />
+      )}
+
       {completeOpen && (
         <ConfirmDialog
           title="Kirim Retur Ini?"
@@ -416,13 +490,17 @@ export function ReturV3DetailPanel({
 function PendingSection({
   items,
   canDecide,
+  canUpdate,
   busy,
   onSubmit,
+  onDeleteItem,
 }: {
   items: ReturItem[];
   canDecide: boolean;
+  canUpdate: boolean;
   busy: boolean;
   onSubmit: (choices: ReturItemDecisionInput[]) => void;
+  onDeleteItem: (item: ReturItem) => void;
 }) {
   // Pilihan per item hanya di client; baru dikirim saat "Simpan Keputusan".
   const [choices, setChoices] = useState<Record<number, ReturItemDecision>>({});
@@ -475,13 +553,30 @@ function PendingSection({
               <span className="w-5 shrink-0 text-[13px] font-bold text-[#6B7280]">
                 {i + 1}.
               </span>
-              <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#1A1D23]">
-                {namaOf(it)}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold text-[#1A1D23]">
+                  {namaOf(it)}
+                </p>
+                {it.remark && (
+                  <p className="truncate text-[11.5px] text-[#6B7280]">{it.remark}</p>
+                )}
+              </div>
               <p className="shrink-0 text-xs font-semibold text-[#1A1D23]">
                 {it.pcs} pcs
               </p>
               <KategoriChip kategoriInput={it.kategoriInput} />
+              {canUpdate && (
+                <button
+                  type="button"
+                  onClick={() => onDeleteItem(it)}
+                  disabled={busy}
+                  className="shrink-0 rounded p-1.5 text-[#EF5350] hover:bg-red-50 disabled:opacity-50"
+                  title="Hapus item"
+                  aria-label={`Hapus item ${namaOf(it)}`}
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </button>
+              )}
               {canDecide && (
                 <div className="flex shrink-0 gap-1 pl-1">
                   <button

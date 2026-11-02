@@ -127,7 +127,7 @@ async function expectOk(
   if (status >= 200 && status < 300 && (!data || data.success !== false)) {
     return;
   }
-  throw new ApiRequestError(errMsg(data, fallback));
+  throw new ApiRequestError(data?.message?.trim() || fallback);
 }
 
 function firstNonEmpty(...values: unknown[]): string | null {

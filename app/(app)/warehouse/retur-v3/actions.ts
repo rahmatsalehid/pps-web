@@ -8,6 +8,8 @@ import {
   completeRetur,
   createRetur,
   decideRetur,
+  deleteRetur,
+  deleteReturItem,
   fetchReturDetail,
   fetchReturList,
   fetchReturMasters,
@@ -148,6 +150,26 @@ export async function undoReturScanAction(
   try {
     const token = await getToken();
     await undoReturScan(token, noRetur, idTurnover);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: errMsg(e) };
+  }
+}
+
+export async function deleteReturAction(noRetur: string) {
+  try {
+    const token = await getToken();
+    await deleteRetur(token, noRetur);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: errMsg(e) };
+  }
+}
+
+export async function deleteReturItemAction(noRetur: string, idItem: number) {
+  try {
+    const token = await getToken();
+    await deleteReturItem(token, noRetur, idItem);
     return { ok: true as const };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

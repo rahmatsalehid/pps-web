@@ -15,6 +15,8 @@ import { Loader2Icon, PlusIcon, TrashIcon, X } from "@/components/dashboard/icon
 const PRIMARY = "#1E6FD9";
 const BORDER = "#E2E6EA";
 const SUCCESS = "#0A7349";
+// Selaras kolom BJReturV3Item_d.Remark / AR_SalesReturnTransitDetails.Remarks.
+const RETUR_REMARK_MAX = 255;
 
 type DraftItem = ReturItemInput & { namaJenis: string; key: number };
 
@@ -74,6 +76,7 @@ export function ReturV3CreateDialog({
         idJenis: i.idJenis,
         pcs: i.pcs,
         kategoriInput: i.kategoriInput,
+        remark: i.remark,
       })),
     });
     setSaving(false);
@@ -190,9 +193,16 @@ export function ReturV3CreateDialog({
                     className="flex items-center gap-2 border-b px-3.5 py-2 last:border-b-0"
                     style={{ borderColor: BORDER }}
                   >
-                    <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#1A1D23]">
-                      {it.namaJenis}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold text-[#1A1D23]">
+                        {it.namaJenis}
+                      </p>
+                      {it.remark && (
+                        <p className="truncate text-[11.5px] text-[#6B7280]">
+                          {it.remark}
+                        </p>
+                      )}
+                    </div>
                     <p className="shrink-0 text-xs font-semibold text-[#1A1D23]">
                       {it.pcs} pcs
                     </p>
@@ -272,6 +282,7 @@ function ReturItemInputDialog({
   const [idJenis, setIdJenis] = useState<number | null>(null);
   const [pcs, setPcs] = useState("");
   const [kategoriInput, setKategoriInput] = useState("BAGUS");
+  const [remark, setRemark] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const options: JenisOption[] =
@@ -304,6 +315,7 @@ function ReturItemInputDialog({
         idJenis,
         pcs: parsed,
         kategoriInput,
+        remark: remark.trim() || undefined,
       },
       chosen?.nama ?? `Jenis #${idJenis}`,
     );
@@ -411,6 +423,21 @@ function ReturItemInputDialog({
               })}
             </div>
           </div>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-600">
+              Remark (opsional)
+            </span>
+            <input
+              type="text"
+              value={remark}
+              maxLength={RETUR_REMARK_MAX}
+              onChange={(e) => setRemark(e.target.value)}
+              placeholder="Catatan item"
+              className="h-11 w-full rounded-xl border px-3 text-sm outline-none focus:ring-2 focus:ring-blue-100"
+              style={{ borderColor: BORDER }}
+            />
+          </label>
 
           {error && (
             <p className="text-xs text-red-600" role="alert">
