@@ -21,7 +21,7 @@ import { printBsLabelAction } from "@/app/(app)/operasional/bongkar-susun/action
 import { printPdfBase64 } from "@/components/operasional/bongkar-susun/print-pdf";
 import { Loader2Icon } from "@/components/dashboard/icons";
 import { CloseIcon, LabelIcon } from "./pbb-icons";
-import { beratSetelahPotongan, fmt } from "./pbb-potongan";
+import { beratSetelahPotongan, fmt, round2 } from "./pbb-potongan";
 import { ScaleConnection, isWebSerialSupported, webSerialUnsupportedReason } from "./pbb-scale";
 import { useScaleDisplay, type DisplayState } from "./pbb-display";
 
@@ -62,6 +62,7 @@ export function PbbPalletDialog({
   editable,
   onClose,
   onChanged,
+  onAddPallet,
 }: {
   noPenerimaan: string;
   row: PbbPalletView;
@@ -78,6 +79,8 @@ export function PbbPalletDialog({
   onClose: () => void;
   /** dipanggil setelah ada perubahan data (reload detail) */
   onChanged: () => void;
+  /** tambah pallet baru ke NoBahanBaku yang sama (menutup dialog ini) */
+  onAddPallet?: () => void;
 }) {
   const kodeKategori: PbbKodeKategori = row.noBahanBaku.startsWith("AB.")
     ? "bahanbakupakai"
@@ -216,13 +219,18 @@ export function PbbPalletDialog({
     );
   }
 
-  async function addSakValue(act: number) {
+  async function addSakValue(act: number, manual = false) {
     if (!(act > 0)) return setError("Berat tidak valid");
-    if (!potongan) return setError("Aturan potongan supplier belum dimuat");
-    const berat = beratSetelahPotongan(act, potongan, idJenis);
+    if (!manual && !potongan) return setError("Aturan potongan supplier belum dimuat");
+    // Input manual: berat disimpan persis seperti diketik (tanpa potongan).
+    const berat =
+      manual || !potongan ? round2(act) : beratSetelahPotongan(act, potongan, idJenis);
     setLastBerat(berat);
     await run(
-      () => addPbbSaksAction(noPenerimaan, row.noBahanBaku, row.noPallet, [{ berat, beratAct: act, isLembab }]),
+      () =>
+        addPbbSaksAction(noPenerimaan, row.noBahanBaku, row.noPallet, [
+          { berat, beratAct: manual ? null : act, isLembab },
+        ]),
       "Sak berhasil ditambahkan",
       false,
       true,
@@ -232,7 +240,7 @@ export function PbbPalletDialog({
   async function saveSak() {
     const act = parseNum(beratText);
     if (act == null || Number.isNaN(act)) return setError("Berat tidak valid");
-    await addSakValue(act);
+    await addSakValue(act, true);
     setBeratText("");
   }
 
@@ -548,6 +556,18 @@ export function PbbPalletDialog({
                   <button type="button" onClick={() => setMode("addSak")} disabled={!idSupplier} className={`${btn} border`} style={{ borderColor: BORDER }}>
                     + Sak
                   </button>
+                  {onAddPallet && (
+                    <button
+                      type="button"
+                      onClick={onAddPallet}
+                      disabled={!idSupplier}
+                      title={`Tambah pallet baru ke ${row.noBahanBaku}`}
+                      className={`${btn} border`}
+                      style={{ borderColor: color, color }}
+                    >
+                      + Pallet
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}

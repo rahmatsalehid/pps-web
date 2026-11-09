@@ -67,6 +67,12 @@ export function PbbDetailWorkspace({
 
   const [laporanOpen, setLaporanOpen] = useState(false);
   const [entryKategori, setEntryKategori] = useState<PbbKodeKategori | null>(null);
+  // Tambah pallet ke NoBahanBaku yang sudah ada
+  const [appendBatch, setAppendBatch] = useState<{
+    noBahanBaku: string;
+    idSupplier: number;
+    noPlat: string | null;
+  } | null>(null);
 
   const [statusDialog, setStatusDialog] =
     useState<StatusDialogState | null>(null);
@@ -165,6 +171,16 @@ export function PbbDetailWorkspace({
     };
   };
 
+  const openAppend = (noBahanBaku: string) => {
+    const batch = detail.batches.find((b) => b.noBahanBaku === noBahanBaku);
+    if (!batch) return;
+    setAppendBatch({
+      noBahanBaku,
+      idSupplier: batch.idSupplier,
+      noPlat: batch.noPlat,
+    });
+  };
+
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[#F3F4F6]">
       {/* Header ala tablet _buildHeader */}
@@ -207,6 +223,7 @@ export function PbbDetailWorkspace({
             color={PAKAI_COLOR}
             rows={pakaiRows}
             onInput={() => setEntryKategori("bahanbakupakai")}
+            onAppend={(no) => openAppend(no)}
             inputLabel="+ Input Pakai"
             noPenerimaan={noPenerimaan}
             editable={!isComplete}
@@ -224,6 +241,7 @@ export function PbbDetailWorkspace({
             color={PROSES_COLOR}
             rows={prosesRows}
             onInput={() => setEntryKategori("bahanbaku")}
+            onAppend={(no) => openAppend(no)}
             inputLabel="+ Input Proses"
             noPenerimaan={noPenerimaan}
             editable={!isComplete}
@@ -247,6 +265,21 @@ export function PbbDetailWorkspace({
           onClose={() => setEntryKategori(null)}
           onSaved={() => {
             setEntryKategori(null);
+            void reload();
+          }}
+        />
+      )}
+
+      {appendBatch && (
+        <PbbEntryDialog
+          noPenerimaan={noPenerimaan}
+          kodeKategori={
+            appendBatch.noBahanBaku.startsWith("AB.") ? "bahanbakupakai" : "bahanbaku"
+          }
+          existingBatch={appendBatch}
+          onClose={() => setAppendBatch(null)}
+          onSaved={() => {
+            setAppendBatch(null);
             void reload();
           }}
         />
@@ -329,6 +362,7 @@ function LabelSection({
   color,
   rows,
   onInput,
+  onAppend,
   inputLabel,
   noPenerimaan,
   editable,
@@ -339,6 +373,7 @@ function LabelSection({
   color: string;
   rows: LabelRow[];
   onInput: () => void;
+  onAppend: (noBahanBaku: string) => void;
   inputLabel: string;
   noPenerimaan: string;
   editable: boolean;
@@ -373,6 +408,7 @@ function LabelSection({
                 editable={editable}
                 meta={metaOf(row.noBahanBaku)}
                 onChanged={onChanged}
+                onAppend={onAppend}
               />
             ))}
           </div>
@@ -401,6 +437,7 @@ function LabelTile({
   editable,
   meta,
   onChanged,
+  onAppend,
 }: {
   row: LabelRow;
   color: string;
@@ -408,6 +445,7 @@ function LabelTile({
   editable: boolean;
   meta: BbMeta;
   onChanged: () => void;
+  onAppend: (noBahanBaku: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const totalBerat = row.saks.reduce((sum, s) => sum + s.berat, 0);
@@ -451,6 +489,10 @@ function LabelTile({
           }}
           editable={editable}
           onChanged={onChanged}
+          onAddPallet={() => {
+            setOpen(false);
+            onAppend(row.noBahanBaku);
+          }}
           onClose={() => setOpen(false)}
         />
       )}

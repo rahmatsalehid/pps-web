@@ -339,8 +339,8 @@ export type PbbSakPayload = {
   noSak: number;
   /** berat tersimpan (setelah potongan) */
   berat: number;
-  /** berat asli timbangan */
-  beratAct: number;
+  /** berat asli timbangan; null = input manual (berat disimpan tanpa potongan) */
+  beratAct: number | null;
   isLembab: boolean;
 };
 
@@ -348,6 +348,8 @@ export type PbbAddPalletsPayload = {
   idSupplier: number;
   noPlat: string;
   kodeKategori: PbbKodeKategori;
+  /** Bila diisi, pallet ditambahkan ke NoBahanBaku yang sudah ada. */
+  noBahanBaku?: string;
   pallets: {
     idJenisPlastik: number;
     keterangan: string | null;
@@ -471,7 +473,7 @@ export async function addPbbSaks(
   noPenerimaan: string,
   noBahanBaku: string,
   noPallet: number,
-  saks: { berat: number; beratAct: number; isLembab: boolean }[],
+  saks: { berat: number; beratAct: number | null; isLembab: boolean }[],
 ): Promise<void> {
   const t = requireToken(token);
   const res = await apiFetchAuth<{ success?: boolean; message?: string }>(

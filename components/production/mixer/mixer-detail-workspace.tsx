@@ -127,7 +127,11 @@ function bbPairLabel(item: MixerBbItem): string {
   return np > 0 ? `${nb}-${np}` : nb;
 }
 
-function sakTitleKey(item: MixerSakItem): string {
+function sakTitleKey(item: MixerSakItem, preferLabel = false): string {
+  if (preferLabel) {
+    const label = (item.noLabel ?? "").trim();
+    if (label) return label;
+  }
   const partial = (item.noPartial ?? "").trim();
   if (partial) return partial;
   return item.noLabel ?? "-";
@@ -926,7 +930,9 @@ export function MixerDetailWorkspace({
     dbItems: readonly MixerSakItem[],
   ): InputLabelGroup[] {
     const marked = markedList(dbItems, temp[tab]);
-    const groups = groupBy(marked, ({ item }) => sakTitleKey(item));
+    const groups = groupBy(marked, ({ item }) =>
+      sakTitleKey(item, tab === "broker"),
+    );
     return Array.from(groups.entries()).map(([key, entries]) => {
       const hasPartial = entries.some(({ item }) => isSakPartial(item));
       const chips: InputSakChip[] = entries.map(({ item, isTemp }, idx) => ({

@@ -17,7 +17,7 @@ import { AddIcon, CloseIcon, ScaleIcon } from "./pbb-icons";
 import { PbbStatusDialog } from "./pbb-status-dialog";
 import { ScaleConnection, isWebSerialSupported, webSerialUnsupportedReason } from "./pbb-scale";
 import { nowClock, useScaleDisplay, type DisplayState } from "./pbb-display";
-import { beratSetelahPotongan, fmt } from "./pbb-potongan";
+import { beratSetelahPotongan, fmt, round2 } from "./pbb-potongan";
 
 const BORDER = "#E2E6EA";
 
@@ -33,11 +33,14 @@ type PalletRow = {
 export function PbbEntryDialog({
   noPenerimaan,
   kodeKategori,
+  existingBatch,
   onClose,
   onSaved,
 }: {
   noPenerimaan: string;
   kodeKategori: PbbKodeKategori;
+  /** Bila ada: tambah pallet ke NoBahanBaku ini (supplier & No Plat terkunci). */
+  existingBatch?: { noBahanBaku: string; idSupplier: number; noPlat: string | null };
   onClose: () => void;
   onSaved: (noBahanBaku: string) => void;
 }) {
@@ -47,8 +50,8 @@ export function PbbEntryDialog({
   const [options, setOptions] = useState<PbbFormOptions | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [idSupplier, setIdSupplier] = useState(0);
-  const [noPlat, setNoPlat] = useState("");
+  const [idSupplier, setIdSupplier] = useState(existingBatch?.idSupplier ?? 0);
+  const [noPlat, setNoPlat] = useState(existingBatch?.noPlat ?? "");
   const [potongan, setPotongan] = useState<PbbPotongan | null>(null);
   const [potonganError, setPotonganError] = useState<string | null>(null);
 
@@ -175,7 +178,7 @@ export function PbbEntryDialog({
   };
 
   const addSak = useCallback(
-    (beratAct: number): boolean => {
+    (beratAct: number, manual = false): boolean => {
       if (!activePallet) {
         setFormError("Pilih atau tambah pallet terlebih dahulu");
         return false;
@@ -184,7 +187,7 @@ export function PbbEntryDialog({
         setFormError("Pilih jenis bahan baku pada pallet terlebih dahulu");
         return false;
       }
-      if (!potongan) {
+      if (!manual && !potongan) {
         setFormError("Pilih supplier terlebih dahulu (aturan potongan belum dimuat)");
         return false;
       }
@@ -201,13 +204,20 @@ export function PbbEntryDialog({
         ...prev,
         [`${activePallet.id}:${noSakNext}`]: nowClock(),
       }));
-      const berat = beratSetelahPotongan(beratAct, potongan, activePallet.idJenis);
+      // Input manual: berat disimpan persis seperti diketik (tanpa potongan).
+      const berat =
+        manual || !potongan
+          ? round2(beratAct)
+          : beratSetelahPotongan(beratAct, potongan, activePallet.idJenis);
       setLastBerat(berat);
       setPallets((prev) =>
         prev.map((p) => {
           if (p.id !== activePallet.id) return p;
           const noSak = p.saks.length === 0 ? 1 : Math.max(...p.saks.map((s) => s.noSak)) + 1;
-          return { ...p, saks: [...p.saks, { noSak, berat, beratAct, isLembab }] };
+          return {
+            ...p,
+            saks: [...p.saks, { noSak, berat, beratAct: manual ? null : beratAct, isLembab }],
+          };
         }),
       );
       return true;
@@ -260,7 +270,7 @@ export function PbbEntryDialog({
 
   function addManual() {
     const n = parseFloat(beratText.replace(",", "."));
-    if (addSak(n)) setBeratText("");
+    if (addSak(n, true)) setBeratText("");
   }
 
   function removeSak(palletId: number, noSak: number) {
@@ -291,6 +301,7 @@ export function PbbEntryDialog({
       idSupplier,
       noPlat: noPlat.trim(),
       kodeKategori,
+      ...(existingBatch ? { noBahanBaku: existingBatch.noBahanBaku } : {}),
       pallets: pallets.map((p) => ({
         idJenisPlastik: p.idJenis,
         keterangan: p.keterangan.trim() || null,
@@ -318,7 +329,10 @@ export function PbbEntryDialog({
             style={{ backgroundColor: accent }}
           >
             <p className="min-w-0 flex-1 truncate text-[15px] font-bold">
-              Input {label} • {noPenerimaan}
+              {existingBatch
+                ? `Tambah Pallet ke ${existingBatch.noBahanBaku}`
+                : `Input ${label}`}{" "}
+              • {noPenerimaan}
             </p>
             <button
               type="button"
@@ -350,7 +364,7 @@ export function PbbEntryDialog({
                         setPotonganError(null);
                         setIdSupplier(Number(e.target.value));
                       }}
-                      disabled={pallets.some((p) => p.saks.length > 0)}
+                      disabled={!!existingBatch || pallets.some((p) => p.saks.length > 0)}
                       className={inputCls}
                       style={{ borderColor: BORDER }}
                     >
@@ -368,6 +382,7 @@ export function PbbEntryDialog({
                       value={noPlat}
                       onChange={(e) => setNoPlat(e.target.value.toUpperCase())}
                       maxLength={20}
+                      disabled={!!existingBatch}
                       className={inputCls}
                       style={{ borderColor: BORDER }}
                     />

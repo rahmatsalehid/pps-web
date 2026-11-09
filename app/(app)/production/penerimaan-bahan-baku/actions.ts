@@ -208,7 +208,7 @@ export async function addPbbSaksAction(
   noPenerimaan: string,
   noBahanBaku: string,
   noPallet: number,
-  saks: { berat: number; beratAct: number; isLembab: boolean }[],
+  saks: { berat: number; beratAct: number | null; isLembab: boolean }[],
 ) {
   try {
     const token = await getToken();
