@@ -41,6 +41,15 @@ export type LaporanKategori = {
   items: LaporanItem[];
 };
 
+/** Slug kategori untuk URL, mis. "Bahan Baku" -> "bahan-baku". */
+export function kategoriSlug(nama: string): string {
+  return nama
+    .toLowerCase()
+    .replace(/&/g, "dan")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const LAPORAN_KATEGORI: LaporanKategori[] = [
   {
     nama: "Bahan Baku",
@@ -63,6 +72,7 @@ export const LAPORAN_KATEGORI: LaporanKategori[] = [
       { title: "Produksi Washing", kode: "produksi-washing" },
       { title: "Stock Opname Washing" },
       { title: "Umur Washing", kode: "umur-washing" },
+      { title: "Produktivitas Washing", kode: "produktivitas-washing" },
     ],
   },
   {
@@ -75,6 +85,7 @@ export const LAPORAN_KATEGORI: LaporanKategori[] = [
       { title: "Stock Opname Broker" },
       { title: "Umur Broker", kode: "umur-broker" },
       { title: "Stok Broker QC", kode: "stok-broker-qc" },
+      { title: "Produktivitas Broker", kode: "produktivitas-broker" },
     ],
   },
   {
@@ -178,13 +189,28 @@ export const LAPORAN_KATEGORI: LaporanKategori[] = [
       { title: "Rekap Produksi Harian", kode: "rekap-harian" },
       { title: "Dashboard Produktifitas", kode: "dashboard-produktifitas" },
       { title: "Hasil Produksi Barang Jadi", kode: "hasil-produksi" },
-      { title: "Produktivitas Washing", kode: "produktivitas-washing" },
-      { title: "Produktivitas Broker", kode: "produktivitas-broker" },
+      
+      
       { title: "Laporan Bongkar Susun", kode: "bongkar-susun" },
       { title: "Laporan Sortir Reject", kode: "sortir-reject" },
     ],
   },
 ];
+
+export function findKategoriBySlug(slug: string | null | undefined) {
+  if (!slug) return undefined;
+  return LAPORAN_KATEGORI.find((k) => kategoriSlug(k.nama) === slug);
+}
+
+/** Kategori yang memuat laporan dengan kode tersebut (kode unik antar kategori). */
+export function findKategoriByKode(kode: string) {
+  return LAPORAN_KATEGORI.find((k) => k.items.some((i) => i.kode === kode));
+}
+
+/** Alamat daftar laporan dengan kategori tertentu aktif. */
+export function laporanHubHref(nama: string): string {
+  return `/laporan?kategori=${kategoriSlug(nama)}`;
+}
 
 const STOK_FIELDS: LaporanField[] = [
   { key: "tglAkhir", label: "Tanggal", type: "date", default: "today" },
@@ -336,17 +362,50 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
   "produksi-crusher": produksiSpec("produksi-crusher", "Produksi Crusher", "crusher"),
   "produksi-gilingan": produksiSpec("produksi-gilingan", "Produksi Gilingan", "gilingan"),
   "produksi-mixer": produksiSpec("produksi-mixer", "Produksi Mixer", "mixer"),
-  "rekap-washing": rekapSpec("rekap-washing", "Rekap Washing", "washing"),
-  "rekap-broker": rekapSpec("rekap-broker", "Rekap Broker", "broker"),
-  "rekap-crusher": rekapSpec("rekap-crusher", "Rekap Crusher", "crusher"),
-  "rekap-gilingan": rekapSpec("rekap-gilingan", "Rekap Gilingan", "gilingan"),
-  "rekap-mixer": rekapSpec("rekap-mixer", "Rekap Mixer", "mixer"),
-  "rekap-inject-bj": rekapSpec("rekap-inject-bj", "Rekap Inject Barang Jadi", "inject-bj"),
-  "rekap-inject-fwip": rekapSpec("rekap-inject-fwip", "Rekap Inject FWIP", "inject-fwip"),
-  "rekap-packing": rekapSpec("rekap-packing", "Rekap Packing", "packing"),
-  "rekap-hot-stamping": rekapSpec("rekap-hot-stamping", "Rekap Hot Stamping", "hot-stamping"),
-  "rekap-pasang-kunci": rekapSpec("rekap-pasang-kunci", "Rekap Pasang Kunci", "pasang-kunci"),
-  "rekap-spanner": rekapSpec("rekap-spanner", "Rekap Spanner", "spanner"),
+  "rekap-washing": {
+    ...rekapSpec("rekap-washing", "Rekap Washing", "washing"),
+    kind: "pdf",
+  },
+  "rekap-broker": {
+    ...rekapSpec("rekap-broker", "Rekap Broker", "broker"),
+    kind: "pdf",
+  },
+  "rekap-crusher": {
+    ...rekapSpec("rekap-crusher", "Rekap Crusher", "crusher"),
+    kind: "pdf",
+  },
+  "rekap-gilingan": {
+    ...rekapSpec("rekap-gilingan", "Rekap Gilingan", "gilingan"),
+    kind: "pdf",
+  },
+  "rekap-mixer": {
+    ...rekapSpec("rekap-mixer", "Rekap Mixer", "mixer"),
+    kind: "pdf",
+  },
+  "rekap-inject-bj": {
+    ...rekapSpec("rekap-inject-bj", "Rekap Inject Barang Jadi", "inject-bj"),
+    kind: "pdf",
+  },
+  "rekap-inject-fwip": {
+    ...rekapSpec("rekap-inject-fwip", "Rekap Inject FWIP", "inject-fwip"),
+    kind: "pdf",
+  },
+  "rekap-packing": {
+    ...rekapSpec("rekap-packing", "Rekap Packing", "packing"),
+    kind: "pdf",
+  },
+  "rekap-hot-stamping": {
+    ...rekapSpec("rekap-hot-stamping", "Rekap Hot Stamping", "hot-stamping"),
+    kind: "pdf",
+  },
+  "rekap-pasang-kunci": {
+    ...rekapSpec("rekap-pasang-kunci", "Rekap Pasang Kunci", "pasang-kunci"),
+    kind: "pdf",
+  },
+  "rekap-spanner": {
+    ...rekapSpec("rekap-spanner", "Rekap Spanner", "spanner"),
+    kind: "pdf",
+  },
   "semua-label": {
     kode: "semua-label",
     title: "Semua Label",
@@ -379,6 +438,8 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     kode: "dashboard-produktifitas",
     title: "Dashboard Produktifitas",
     endpoint: "/laporan/dashboard-produktifitas",
+    kind: "pdf",
+    excelEndpoint: "/laporan/dashboard-produktifitas",
     fields: [{ key: "tglAkhir", label: "Tanggal", type: "date", default: "today" }],
   },
   "hasil-produksi": {
@@ -393,12 +454,16 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     kode: "produktivitas-washing",
     title: "Produktivitas Washing",
     endpoint: "/laporan/produktivitas/washing",
+    kind: "pdf",
+    excelEndpoint: "/laporan/produktivitas/washing",
     fields: MUTASI_FIELDS,
   },
   "produktivitas-broker": {
     kode: "produktivitas-broker",
     title: "Produktivitas Broker",
     endpoint: "/laporan/produktivitas/broker",
+    kind: "pdf",
+    excelEndpoint: "/laporan/produktivitas/broker",
     fields: MUTASI_FIELDS,
   },
   "bongkar-susun": {

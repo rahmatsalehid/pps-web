@@ -1,15 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { LAPORAN_KATEGORI } from "@/components/laporan/laporan-catalog";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import {
+  LAPORAN_KATEGORI,
+  findKategoriBySlug,
+  laporanHubHref,
+} from "@/components/laporan/laporan-catalog";
+import { setBreadcrumbExtra } from "@/components/dashboard/nav-breadcrumb";
 
 const BORDER = "#E2E6EA";
 
 export function LaporanHub() {
-  const [selected, setSelected] = useState(LAPORAN_KATEGORI[0].nama);
+  // Kategori aktif disimpan di URL (?kategori=bahan-baku) supaya tombol Kembali
+  // dari halaman laporan mengembalikan kategori yang sama.
+  const searchParams = useSearchParams();
   const kategori =
-    LAPORAN_KATEGORI.find((k) => k.nama === selected) ?? LAPORAN_KATEGORI[0];
+    findKategoriBySlug(searchParams.get("kategori")) ?? LAPORAN_KATEGORI[0];
+  const selected = kategori.nama;
+
+  function selectKategori(nama: string) {
+    // replaceState (terintegrasi dengan useSearchParams) -> pindah kategori instan,
+    // tanpa menambah entri riwayat dan tanpa round-trip ke server.
+    window.history.replaceState(null, "", laporanHubHref(nama));
+  }
+
+  // Breadcrumb: Dashboard > Laporan > <Kategori aktif>
+  useEffect(() => {
+    setBreadcrumbExtra(kategori.nama);
+    return () => setBreadcrumbExtra(null);
+  }, [kategori.nama]);
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-auto bg-[#F3F5F8] p-3">
@@ -44,7 +65,7 @@ export function LaporanHub() {
                 <button
                   key={k.nama}
                   type="button"
-                  onClick={() => setSelected(k.nama)}
+                  onClick={() => selectKategori(k.nama)}
                   className={`rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${
                     active
                       ? "text-white"

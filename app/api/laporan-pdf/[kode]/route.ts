@@ -25,6 +25,34 @@ const PDF_SOURCES: Record<string, (search: string) => string> = {
     `${BACKEND_API_URL}/api/laporan/stok/washing/pdf${search}`,
   "stok-broker": (search) =>
     `${BACKEND_API_URL}/api/laporan/stok/broker/pdf${search}`,
+  "rekap-washing": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/washing/pdf${search}`,
+  "rekap-broker": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/broker/pdf${search}`,
+  "rekap-crusher": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/crusher/pdf${search}`,
+  "rekap-gilingan": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/gilingan/pdf${search}`,
+  "rekap-mixer": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/mixer/pdf${search}`,
+  "rekap-inject-bj": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/inject-bj/pdf${search}`,
+  "rekap-inject-fwip": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/inject-fwip/pdf${search}`,
+  "rekap-packing": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/packing/pdf${search}`,
+  "rekap-hot-stamping": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/hot-stamping/pdf${search}`,
+  "rekap-spanner": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/spanner/pdf${search}`,
+  "rekap-pasang-kunci": (search) =>
+    `${BACKEND_API_URL}/api/laporan/rekap/pasang-kunci/pdf${search}`,
+  "dashboard-produktifitas": (search) =>
+    `${BACKEND_API_URL}/api/laporan/dashboard-produktifitas/pdf${search}`,
+  "produktivitas-washing": (search) =>
+    `${BACKEND_API_URL}/api/laporan/produktivitas/washing/pdf${search}`,
+  "produktivitas-broker": (search) =>
+    `${BACKEND_API_URL}/api/laporan/produktivitas/broker/pdf${search}`,
   "stok-bahan-baku": (search) =>
     `${BACKEND_API_URL}/api/laporan/bahan-baku/stok/pdf${search}`,
 };

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import {
   AUTH_TOKEN_COOKIE,
@@ -27,7 +28,12 @@ export default async function LaporanPage() {
     return <AccessDenied />;
   }
 
-  return <LaporanHub />;
+  // LaporanHub memakai useSearchParams (kategori aktif ada di URL) -> butuh Suspense.
+  return (
+    <Suspense fallback={null}>
+      <LaporanHub />
+    </Suspense>
+  );
 }
 
 function AccessDenied() {

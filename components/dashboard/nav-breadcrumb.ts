@@ -1,5 +1,9 @@
 import { NAV_SECTIONS, type NavItem } from "./nav-items";
-import { LAPORAN_REGISTRY } from "@/components/laporan/laporan-catalog";
+import {
+  LAPORAN_REGISTRY,
+  findKategoriByKode,
+  laporanHubHref,
+} from "@/components/laporan/laporan-catalog";
 
 export type BreadcrumbCrumb = {
   label: string;
@@ -754,6 +758,22 @@ export function resolveNavMeta(pathname: string): NavMeta {
     }
     const spec = LAPORAN_REGISTRY[kode];
     const label = spec ? spec.title : decodeURIComponent(kode);
+    // Laporan > <Kategori> > <Judul laporan>; klik Laporan/Kategori kembali ke
+    // daftar dengan kategori itu masih aktif.
+    const kategori = findKategoriByKode(kode);
+    if (kategori) {
+      const hubHref = laporanHubHref(kategori.nama);
+      return {
+        title: label,
+        subtitle: `Laporan - ${kategori.nama}`,
+        crumbs: [
+          ROOT_CRUMB,
+          { label: "Laporan", href: hubHref },
+          { label: kategori.nama, href: hubHref },
+          { label, href: path },
+        ],
+      };
+    }
     return {
       title: label,
       subtitle: "Laporan",
