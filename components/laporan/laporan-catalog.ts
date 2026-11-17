@@ -292,6 +292,7 @@ export const LAPORAN_REGISTRY: Record<string, LaporanSpec> = {
     kode: "mutasi-bahan-baku",
     title: "Mutasi Bahan Baku",
     endpoint: "/laporan/bahan-baku/mutasi",
+    kind: "pdf",
     fields: [
       { key: "tglAwal", label: "Tanggal Awal", type: "date", default: "monthStart" },
       { key: "tglAkhir", label: "Tanggal Akhir", type: "date", default: "today" },

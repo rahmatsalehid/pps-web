@@ -55,6 +55,8 @@ const PDF_SOURCES: Record<string, (search: string) => string> = {
     `${BACKEND_API_URL}/api/laporan/produktivitas/broker/pdf${search}`,
   "stok-bahan-baku": (search) =>
     `${BACKEND_API_URL}/api/laporan/bahan-baku/stok/pdf${search}`,
+  "mutasi-bahan-baku": (search) =>
+    `${BACKEND_API_URL}/api/laporan/bahan-baku/mutasi/pdf${search}`,
 };
 
 /** Cek laporan:read di backend (GET /api/auth/me) sebelum meneruskan PDF. */
