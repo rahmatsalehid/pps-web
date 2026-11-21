@@ -540,7 +540,12 @@ export function PackingDetailWorkspace({
         noFurnitureWipPartial: null,
         pcs,
         pcsHeader: pcs,
-        isPartialRow: false,
+        // Label yang sudah pernah di-partial: Pcs dari lookup = sisa, harus disimpan sebagai partial
+        isPartialRow:
+          row["IsPartial"] === true ||
+          row["isPartial"] === true ||
+          row["IsPartial"] === 1 ||
+          row["isPartial"] === 1,
         idJenis: asInt(row["IdJenis"] ?? row["idJenis"]),
         namaJenis: asStr(row["NamaJenis"] ?? row["namaJenis"]),
       });
@@ -577,7 +582,7 @@ export function PackingDetailWorkspace({
     const added: TempFwip = {
       ...item,
       pcs,
-      isPartialRow: pcs < maxPcs,
+      isPartialRow: item.isPartialRow || pcs < maxPcs,
     };
     setTemp((p) => ({ ...p, fwip: [...p.fwip, added] }));
     advancePcsQueue(pcsIdx + 1, 1);
@@ -1195,7 +1200,36 @@ export function PackingDetailWorkspace({
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3 pb-0">
             <div
-              className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-white"
+              className="flex gap-1 rounded-t-xl border px-1.5 pt-1.5"
+              style={{
+                borderColor: `${OUTPUT_TEAL}52`,
+                backgroundColor: "#ECEFF3",
+              }}
+            >
+              <span
+                className="relative z-10 -mb-px rounded-t-lg border px-2.5 py-1.5 text-[11px] font-extrabold"
+                style={{
+                  borderColor: `${OUTPUT_TEAL}52`,
+                  backgroundColor: "#fff",
+                  color: OUTPUT_TEAL,
+                  boxShadow: "inset 0 -2px 0 #fff",
+                }}
+              >
+                Barang Jadi
+                <span
+                  className="ml-1 rounded-full px-1.5 text-[9px] font-extrabold"
+                  style={{
+                    backgroundColor: `${OUTPUT_TEAL}1A`,
+                    color: OUTPUT_TEAL,
+                  }}
+                >
+                  {outputs.length}
+                </span>
+              </span>
+            </div>
+
+            <div
+              className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-xl border bg-white"
               style={{ borderColor: `${OUTPUT_TEAL}52` }}
             >
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
@@ -1254,7 +1288,7 @@ export function PackingDetailWorkspace({
               >
                 <div className="flex items-center gap-2">
                   <p className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-800">
-                    Total: {outputs.length} label | {totalOutputPcs} pcs
+                    Barang Jadi: {outputs.length} label | {totalOutputPcs} pcs
                   </p>
                   {!isLockedOrComplete && (
                     <button

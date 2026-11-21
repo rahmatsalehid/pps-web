@@ -548,7 +548,12 @@ export function PasangKunciDetailWorkspace({
         noFurnitureWipPartial: null,
         pcs,
         pcsHeader: pcs,
-        isPartialRow: false,
+        // Label yang sudah pernah di-partial: Pcs dari lookup = sisa, harus disimpan sebagai partial
+        isPartialRow:
+          row["IsPartial"] === true ||
+          row["isPartial"] === true ||
+          row["IsPartial"] === 1 ||
+          row["isPartial"] === 1,
         idJenis: asInt(row["IdJenis"] ?? row["idJenis"]),
         namaJenis: asStr(row["NamaJenis"] ?? row["namaJenis"]),
       });
@@ -585,7 +590,7 @@ export function PasangKunciDetailWorkspace({
     const added: TempFwip = {
       ...item,
       pcs,
-      isPartialRow: pcs < maxPcs,
+      isPartialRow: item.isPartialRow || pcs < maxPcs,
     };
     setTemp((p) => ({ ...p, fwip: [...p.fwip, added] }));
     advancePcsQueue(pcsIdx + 1, 1);
