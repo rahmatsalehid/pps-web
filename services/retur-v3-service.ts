@@ -160,6 +160,7 @@ export type ReturMasters = {
   barangJadi: JenisOption[];
   furnitureWip: JenisOption[];
   barangDagang: JenisOption[];
+  bahanPendukung: JenisOption[];
   reject: JenisOption[];
 };
 
@@ -223,7 +224,11 @@ async function expectOk(
   okStatus: number[] = [200, 201],
 ): Promise<void> {
   if (okStatus.includes(status) && (!data || data.success !== false)) return;
-  throw new ApiRequestError(errMsg(data, fallback));
+  const serverMsg =
+    typeof data?.message === "string" && data.message.trim()
+      ? data.message.trim()
+      : null;
+  throw new ApiRequestError(serverMsg ?? fallback);
 }
 
 function parseHeader(raw: Record<string, unknown>): ReturHeader {
@@ -497,7 +502,7 @@ export async function fetchReturMasters(
 ): Promise<ReturMasters> {
   const t = requireToken(token);
 
-  const [pembeliRes, bjRes, fwipRes, bdRes, rejectRes] = await Promise.all([
+  const [pembeliRes, bjRes, fwipRes, bdRes, bpRes, rejectRes] = await Promise.all([
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
       "/mst/pembeli",
       t,
@@ -512,6 +517,10 @@ export async function fetchReturMasters(
     ),
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
       "/mst-barang-dagang",
+      t,
+    ),
+    apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
+      "/mst-furniture-material/cabinet-materials?idWarehouse=5",
       t,
     ),
     apiFetchAuth<{ success?: boolean; data?: Record<string, unknown>[] }>(
@@ -542,6 +551,10 @@ export async function fetchReturMasters(
         id: asInt(p["IdBarangDagang"] ?? p["idBarangDagang"]),
         nama: asStr(p["NamaBarangDagang"] ?? p["namaBarangDagang"]),
       })),
+    bahanPendukung: rows(bpRes).map((p) => ({
+      id: asInt(p["IdCabinetMaterial"] ?? p["idCabinetMaterial"]),
+      nama: asStr(p["Nama"] ?? p["nama"]),
+    })),
     reject: rows(rejectRes).map((p) => ({
       id: asInt(p["IdReject"] ?? p["idReject"]),
       nama: asStr(p["NamaReject"] ?? p["namaReject"]),
@@ -736,10 +749,11 @@ export async function completeRetur(
 /** Kategori label untuk endpoint PDF/cetak (`packing` | `furniture-wip` | `reject` | `barang-dagang`). */
 export function labelCategoryOf(
   kodeKategori: string,
-): "bj" | "fwip" | "reject" | "barangdagang" {
+): "bj" | "fwip" | "reject" | "barangdagang" | "bahanpendukung" {
   const k = kodeKategori.toLowerCase();
   if (k === "furniturewip") return "fwip";
   if (k === "reject") return "reject";
   if (k === "barangdagang") return "barangdagang";
+  if (k === "bahanpendukung") return "bahanpendukung";
   return "bj";
 }

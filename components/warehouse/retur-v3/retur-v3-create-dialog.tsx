@@ -290,13 +290,17 @@ function ReturItemInputDialog({
       ? masters.barangJadi
       : kodeKategori === "barangdagang"
         ? masters.barangDagang
-        : masters.furnitureWip;
+        : kodeKategori === "bahanpendukung"
+          ? masters.bahanPendukung
+          : masters.furnitureWip;
   const kategoriLabel =
     kodeKategori === "barangjadi"
       ? "barang jadi"
       : kodeKategori === "barangdagang"
         ? "barang dagang"
-        : "furniture WIP";
+        : kodeKategori === "bahanpendukung"
+          ? "bahan pendukung"
+          : "furniture WIP";
 
   function submit() {
     const parsed = parseInt(pcs, 10);
@@ -338,11 +342,12 @@ function ReturItemInputDialog({
           </button>
         </div>
         <div className="space-y-4 p-5 pt-3">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[
               { value: "barangjadi", label: "Barang Jadi" },
               { value: "furniturewip", label: "Furniture WIP" },
               { value: "barangdagang", label: "Barang Dagang" },
+              { value: "bahanpendukung", label: "Label Bahan Pendukung" },
             ].map((opt) => {
               const active = kodeKategori === opt.value;
               return (
@@ -353,7 +358,7 @@ function ReturItemInputDialog({
                     setKodeKategori(opt.value);
                     setIdJenis(null);
                   }}
-                  className="flex-1 rounded-lg px-3 py-2.5 text-[13px] font-bold transition"
+                  className="min-w-[calc(50%-4px)] flex-1 rounded-lg px-3 py-2.5 text-[13px] font-bold transition"
                   style={{
                     backgroundColor: active ? `${PRIMARY}1A` : "#fff",
                     border: `1.5px solid ${active ? PRIMARY : "#D1D5DB"}`,

@@ -305,7 +305,8 @@ export function ReturV3DetailPanel({
               // Barang dagang rusak tetap label barang dagang (tanpa dialog reject).
               if (
                 item.kategoriInput === "REJECT" &&
-                item.kodeKategori !== "barangdagang"
+                item.kodeKategori !== "barangdagang" &&
+                item.kodeKategori !== "bahanpendukung"
               ) {
                 setRejectItem(item);
                 return;

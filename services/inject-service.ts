@@ -135,7 +135,10 @@ export type CabinetMaterialMaster = {
 export type InjectOutputCategory = "fwip" | "bj" | "reject" | "bonggolan";
 
 /** Kategori label yang bisa dicetak/ditandai (inject + retur barang dagang). */
-export type LabelPrintCategory = InjectOutputCategory | "barangdagang";
+export type LabelPrintCategory =
+  | InjectOutputCategory
+  | "barangdagang"
+  | "bahanpendukung";
 
 export type InjectOutput = {
   noProduksi: string;
@@ -1587,6 +1590,7 @@ const LABEL_PATH: Record<LabelPrintCategory, string> = {
   reject: "reject",
   bonggolan: "bonggolan",
   barangdagang: "barang-dagang",
+  bahanpendukung: "bahan-pendukung",
 };
 
 export async function markLabelPrinted(
