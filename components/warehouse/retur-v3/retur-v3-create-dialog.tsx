@@ -347,7 +347,7 @@ function ReturItemInputDialog({
               { value: "barangjadi", label: "Barang Jadi" },
               { value: "furniturewip", label: "Furniture WIP" },
               { value: "barangdagang", label: "Barang Dagang" },
-              { value: "bahanpendukung", label: "Label Bahan Pendukung" },
+              { value: "bahanpendukung", label: "Bahan Pendukung" },
             ].map((opt) => {
               const active = kodeKategori === opt.value;
               return (

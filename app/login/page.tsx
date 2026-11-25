@@ -6,7 +6,9 @@ export const metadata: Metadata = {
   title: "Masuk — PPS",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const sessionExpired = (await searchParams).expired !== undefined;
+
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#7d5a91] via-[#c98a9b] to-[#f0a97e] px-4 py-10">
       {/* Judul di atas kartu */}
@@ -30,6 +32,15 @@ export default function LoginPage() {
             Plastic Production System
           </p>
         </div>
+
+        {sessionExpired && (
+          <p
+            role="alert"
+            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-center text-sm font-medium text-rose-700"
+          >
+            Sesi Anda telah berakhir. Silakan login kembali.
+          </p>
+        )}
 
         <LoginForm />
       </div>
