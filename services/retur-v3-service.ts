@@ -152,7 +152,11 @@ export type ReturScanOutcome =
   | { kind: "success"; data: ReturScanData }
   | { kind: "needsConfirmation"; suggestion: ReturScanSuggestion };
 
-export type PembeliOption = { idPembeli: number; namaPembeli: string };
+export type PembeliOption = {
+  idPembeli: number;
+  namaPembeli: string;
+  customerCode: string;
+};
 export type JenisOption = { id: number; nama: string };
 
 export type ReturMasters = {
@@ -536,6 +540,7 @@ export async function fetchReturMasters(
     pembeli: rows(pembeliRes).map((p) => ({
       idPembeli: asInt(p["IdPembeli"] ?? p["idPembeli"]),
       namaPembeli: asStr(p["NamaPembeli"] ?? p["namaPembeli"]),
+      customerCode: asStr(p["CustomerCode"] ?? p["customerCode"]).trim(),
     })),
     barangJadi: rows(bjRes).map((p) => ({
       id: asInt(p["idJenis"] ?? p["IdBJ"] ?? p["IdJenis"]),

@@ -135,7 +135,9 @@ export function ReturV3CreateDialog({
                   value={idPembeli}
                   options={masters.pembeli.map((p) => ({
                     id: p.idPembeli,
-                    nama: p.namaPembeli,
+                    nama: p.customerCode
+                      ? `${p.namaPembeli} (${p.customerCode})`
+                      : p.namaPembeli,
                   }))}
                   onChange={setIdPembeli}
                 />
