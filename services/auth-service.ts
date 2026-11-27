@@ -19,7 +19,32 @@ export type SessionUser = {
   username: string;
   fullName: string;
   uGroupName: string | null;
+  // Opsional: cookie dari sesi login lama belum menyimpan keduanya.
+  nik?: string | null;
+  companyId?: string | null;
 };
+
+/** Baca isi cookie AUTH_USER_COOKIE; aman untuk nilai kosong atau rusak. */
+export function readSessionUser(raw: string | undefined): SessionUser {
+  const fallback: SessionUser = { username: "", fullName: "Pengguna", uGroupName: null };
+  if (!raw) return fallback;
+
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      username: typeof parsed.username === "string" ? parsed.username : "",
+      fullName:
+        typeof parsed.fullName === "string" && parsed.fullName
+          ? parsed.fullName
+          : fallback.fullName,
+      uGroupName: typeof parsed.uGroupName === "string" ? parsed.uGroupName : null,
+      nik: typeof parsed.nik === "string" ? parsed.nik : null,
+      companyId: typeof parsed.companyId === "string" ? parsed.companyId : null,
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 export type LoginPayload = {
   username: string;
@@ -90,6 +115,31 @@ export function fetchMyPermissions(token: string | undefined) {
     });
   }
   return apiFetchAuth<MePermissionsResponse>("/auth/me", token);
+}
+
+export type MyProfileResponse = {
+  success?: boolean;
+  message?: string;
+  data?: { Nik?: string | number | null; CompanyID?: string | null };
+};
+
+/** Data akun milik user yang sedang login (GET /api/profile). */
+export function fetchMyProfile(token: string) {
+  return apiFetchAuth<MyProfileResponse>("/profile", token);
+}
+
+export type ChangePasswordPayload = {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
+/** Ganti password milik user yang sedang login (POST /api/change-password). */
+export function changePasswordRequest(token: string, payload: ChangePasswordPayload) {
+  return apiFetchAuth<{ success?: boolean; message?: string }>("/change-password", token, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function hasPermission(

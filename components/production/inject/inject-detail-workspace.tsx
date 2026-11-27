@@ -220,10 +220,12 @@ export function InjectDetailWorkspace({
   noProduksi,
   initialHeader,
   canLock = false,
+  canUnlock = false,
 }: {
   noProduksi: string;
   initialHeader: InjectProduction | null;
   canLock?: boolean;
+  canUnlock?: boolean;
 }) {
   const [header, setHeader] = useState<InjectProduction | null>(initialHeader);
   const [inputs, setInputs] = useState<InjectInputs | null>(null);
@@ -1331,7 +1333,7 @@ export function InjectDetailWorkspace({
             <FileTextIcon className="h-3.5 w-3.5" /> Laporan
           </button>
 
-          {canLock && header && isLockedOrComplete && header.isComplete && (
+          {canUnlock && header && isLockedOrComplete && header.isComplete && (
             <button
               type="button"
               onClick={() => setConfirmUncomplete(true)}

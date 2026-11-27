@@ -32,11 +32,14 @@ export default async function PasangKunciDetailPage({
   }
 
   let canLock = false;
+  let canUnlock = false;
   try {
     const me = await fetchMyPermissions(token);
     canLock = hasPermission(me.data.permissions, "pasangkunci:lock");
+    canUnlock = hasPermission(me.data.permissions, "pasangkunci:unlock");
   } catch {
     canLock = false;
+    canUnlock = false;
   }
 
   if (!header && !noProduksi) notFound();
@@ -46,6 +49,7 @@ export default async function PasangKunciDetailPage({
       noProduksi={noProduksi}
       initialHeader={header}
       canLock={canLock}
+      canUnlock={canUnlock}
     />
   );
 }

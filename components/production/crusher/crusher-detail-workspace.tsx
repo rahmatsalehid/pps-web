@@ -114,10 +114,12 @@ export function CrusherDetailWorkspace({
   noProduksi,
   initialHeader,
   canLock = false,
+  canUnlock = false,
 }: {
   noProduksi: string;
   initialHeader: CrusherProduction | null;
   canLock?: boolean;
+  canUnlock?: boolean;
 }) {
   const [header, setHeader] = useState<CrusherProduction | null>(initialHeader);
   const [inputs, setInputs] = useState<CrusherInputs | null>(null);
@@ -999,7 +1001,7 @@ export function CrusherDetailWorkspace({
             <FileTextIcon className="h-3.5 w-3.5" /> Laporan
           </button>
 
-          {canLock && header && isLockedOrComplete && header.isComplete && (
+          {canUnlock && header && isLockedOrComplete && header.isComplete && (
             <button
               type="button"
               onClick={() => setConfirmUncomplete(true)}

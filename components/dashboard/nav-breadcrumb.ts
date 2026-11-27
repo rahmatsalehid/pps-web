@@ -203,6 +203,14 @@ export function resolveNavMeta(pathname: string): NavMeta {
     };
   }
 
+  if (path === "/profile") {
+    return {
+      title: "Profil Saya",
+      subtitle: "Akun",
+      crumbs: [ROOT_CRUMB, { label: "Profil Saya", href: path }],
+    };
+  }
+
   // Bongkar Susun: list / buat baru / detail
   if (path === "/operasional/bongkar-susun") {
     return {

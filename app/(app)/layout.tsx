@@ -5,30 +5,11 @@ import {
   AUTH_TOKEN_COOKIE,
   AUTH_USER_COOKIE,
   fetchMyPermissions,
-  type SessionUser,
+  readSessionUser,
 } from "@/services/auth-service";
 import { getTokenRemainingMs, LOGIN_EXPIRED_PATH } from "@/services/session";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { SessionGuard } from "@/components/auth/session-guard";
-
-function readSessionUser(raw: string | undefined): SessionUser {
-  const fallback: SessionUser = { username: "", fullName: "Pengguna", uGroupName: null };
-  if (!raw) return fallback;
-
-  try {
-    const parsed = JSON.parse(raw);
-    return {
-      username: typeof parsed.username === "string" ? parsed.username : "",
-      fullName:
-        typeof parsed.fullName === "string" && parsed.fullName
-          ? parsed.fullName
-          : fallback.fullName,
-      uGroupName: typeof parsed.uGroupName === "string" ? parsed.uGroupName : null,
-    };
-  } catch {
-    return fallback;
-  }
-}
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();

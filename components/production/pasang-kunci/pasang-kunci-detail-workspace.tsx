@@ -134,10 +134,12 @@ export function PasangKunciDetailWorkspace({
   noProduksi,
   initialHeader,
   canLock = false,
+  canUnlock = false,
 }: {
   noProduksi: string;
   initialHeader: PasangKunciProduction | null;
   canLock?: boolean;
+  canUnlock?: boolean;
 }) {
   const [header, setHeader] = useState<PasangKunciProduction | null>(initialHeader);
   const [inputs, setInputs] = useState<PasangKunciInputs | null>(null);
@@ -889,7 +891,7 @@ export function PasangKunciDetailWorkspace({
             <FileTextIcon className="h-3.5 w-3.5" /> Laporan
           </button>
 
-          {canLock && header && isLockedOrComplete && header.isComplete && (
+          {canUnlock && header && isLockedOrComplete && header.isComplete && (
             <button
               type="button"
               onClick={() => setConfirmUncomplete(true)}

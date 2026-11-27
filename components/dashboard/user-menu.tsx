@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/(app)/actions";
 import type { SessionUser } from "@/services/auth-service";
-import { LogOutIcon } from "./icons";
+import { LogOutIcon, UsersIcon } from "./icons";
 
 function getInitials(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
@@ -60,6 +61,15 @@ export function UserMenu({ user }: { user: SessionUser }) {
             </p>
           </div>
           <div className="my-1 border-t border-gray-200" />
+          <Link
+            href="/profile"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+          >
+            <UsersIcon className="h-4 w-4 text-gray-400" />
+            Profil
+          </Link>
           <form action={logoutAction}>
             <button
               type="submit"

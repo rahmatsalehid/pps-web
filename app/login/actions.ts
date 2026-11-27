@@ -116,6 +116,8 @@ export async function loginAction(
     username: data.user?.username || username,
     fullName: data.user?.fullName || username,
     uGroupName: data.user?.uGroupName ?? null,
+    nik: data.user?.nik ?? null,
+    companyId: data.user?.companyId ?? null,
   };
   cookieStore.set(AUTH_USER_COOKIE, JSON.stringify(sessionUser), cookieOptions);
 
