@@ -513,7 +513,9 @@ export function LfwFormDialog({
                   <option value="">
                     {fetchingJenis ? "Memuat jenis…" : "Pilih jenis Furniture WIP"}
                   </option>
-                  {jenis.map((j) => (
+                  {jenis
+                    .filter((j) => mode === "RETUR" || !j.IsDiscontinue || String(j.IdCabinetWIP) === idJenis)
+                    .map((j) => (
                     <option key={j.IdCabinetWIP} value={String(j.IdCabinetWIP)}>
                       {j.Nama}
                     </option>

@@ -463,7 +463,7 @@ export function PbbEntryDialog({
                           style={{ borderColor: BORDER }}
                         >
                           <option value={0}>PILIH JENIS</option>
-                          {options.jenis.map((j) => (
+                          {options.jenis.filter((j) => !j.isDiscontinue).map((j) => (
                             <option key={j.idBB} value={j.idBB}>
                               {j.nama}
                             </option>

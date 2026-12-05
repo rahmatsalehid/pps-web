@@ -43,6 +43,7 @@ export type PbpDetail = {
 };
 
 export type PbpBarangMaster = {
+  isDiscontinue?: boolean;
   idCabinetMaterial: number;
   nama: string;
   itemCode: string | null;
@@ -334,6 +335,7 @@ export async function fetchPbpCabinetMaterials(
   return rows.map((r) => {
     const j = r as Record<string, unknown>;
     return {
+      isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
       idCabinetMaterial: asInt(j["IdCabinetMaterial"]),
       nama: asStr(j["Nama"]),
       itemCode: asStrOrNull(j["ItemCode"]),

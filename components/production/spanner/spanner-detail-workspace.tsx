@@ -49,6 +49,7 @@ import {
   TrashIcon,
   X,
 } from "@/components/dashboard/icons";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#0277BD";
 const OUTPUT_TEAL = "#00796B";
@@ -331,7 +332,7 @@ export function SpannerDetailWorkspace({
     setGantiJenisId(header.outputJenisId ?? "");
     if (gantiTypes.length === 0) {
       const res = await getSpannerTypesAction();
-      if (res.ok) setGantiTypes(res.types);
+      if (res.ok) setGantiTypes(res.types.filter((t) => !t.isDiscontinue));
       else setGantiError(res.error);
     }
   }
@@ -1073,6 +1074,7 @@ export function SpannerDetailWorkspace({
                             </span>
                           )}
                         </p>
+                        <DiscontinueBadge kategori={selectedInputTab} nama={g.title} />
                         <p
                           className="truncate text-[10px] leading-snug text-gray-600"
                           title={g.subtitle}
@@ -1117,6 +1119,7 @@ export function SpannerDetailWorkspace({
                           >
                             {row.nama}
                           </p>
+                          <DiscontinueBadge kategori="material" nama={row.nama} />
                           <p className="mt-0.5 text-[10px] text-gray-600">
                             {row.jumlah} {row.namaUom ?? ""}
                             {row.isTemp && (

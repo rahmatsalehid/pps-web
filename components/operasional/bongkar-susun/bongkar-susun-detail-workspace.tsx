@@ -23,6 +23,7 @@ import {
 import { BongkarSusunPrintDialog } from "./bongkar-susun-print-dialog";
 import { BongkarSusunSakDialog } from "./bongkar-susun-sak-dialog";
 import { formatKg, formatNum, formatPcs, formatTanggal } from "./format";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#1E6FD9";
 const BORDER = "#E2E6EA";
@@ -155,6 +156,7 @@ export function BongkarSusunDetailWorkspace({
                     <p className="truncate text-xs font-extrabold text-[#1A1D23]">
                       {lbl.namaJenis || lbl.labelCode}
                     </p>
+                    <DiscontinueBadge kategori={lbl.category} nama={lbl.namaJenis} />
                     <p className="truncate text-[10px] text-gray-500">
                       {lbl.labelCode}
                     </p>

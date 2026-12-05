@@ -65,6 +65,7 @@ export type WashingMesinResult = {
 };
 
 export type WashingType = {
+  isDiscontinue?: boolean;
   idWashing: number;
   nama: string;
   idUom: number | null;
@@ -441,6 +442,7 @@ export function parseWashingType(j: Record<string, unknown>): WashingType {
     isEnable: asBool(j["IsEnable"] ?? j["enable"], true),
     isReject: asBoolOrNull(j["IsReject"] ?? j["isReject"]),
     isDisableMinMax: asBoolOrNull(j["IsDisableMinMax"] ?? j["isDisableMinMax"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

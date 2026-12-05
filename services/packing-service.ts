@@ -63,6 +63,7 @@ export type PackingMesinResult = {
 
 /** Jenis output = MstBarangJadi aktif (GET /packing-type). */
 export type PackingType = {
+  isDiscontinue?: boolean;
   idBj: number;
   nama: string;
   enable: boolean;
@@ -401,6 +402,7 @@ export function parsePackingType(j: Record<string, unknown>): PackingType {
     nama: asString(j["NamaBJ"] ?? j["Nama"] ?? j["nama"]),
     enable: asBool(j["Enable"] ?? j["enable"], true),
     pcsPerLabel: asIntOrNull(j["PcsPerLabel"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

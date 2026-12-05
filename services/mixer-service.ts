@@ -63,6 +63,7 @@ export type MixerMesinResult = {
 };
 
 export type MixerType = {
+  isDiscontinue?: boolean;
   idMixer: number;
   nama: string;
   itemCode?: string | null;
@@ -419,6 +420,7 @@ export function parseMixerType(j: Record<string, unknown>): MixerType {
     nama: asString(j["Nama"] ?? j["nama"] ?? j["NamaMixer"] ?? j["Jenis"] ?? j["jenis"]),
     itemCode: strOr(j["ItemCode"] ?? j["itemCode"]),
     isEnable: asBoolOrNull(j["IsEnable"] ?? j["isEnable"] ?? j["Enable"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

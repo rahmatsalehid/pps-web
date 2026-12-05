@@ -49,10 +49,10 @@ import {
   type InjectOutputCategory,
 } from "@/services/inject-service";
 import {
-  fetchStokBonggolan,
   fetchStokMixer,
   fetchStokMixerLabel,
 } from "@/services/stok-service";
+import { getLbgJenis } from "@/services/label-bonggolan-service";
 import {
   fetchReguList,
   fetchOperatorsByRegu,
@@ -129,14 +129,10 @@ export async function getOutputTypesAction(category: "fwip" | "bj") {
 export async function getBonggolanTypesAction() {
   try {
     const token = await getToken();
-    const stok = await fetchStokBonggolan(token);
-    const seen = new Set<number>();
-    const items: { idBonggolan: number; nama: string }[] = [];
-    for (const it of stok) {
-      if (it.idBonggolan === 0 || seen.has(it.idBonggolan)) continue;
-      seen.add(it.idBonggolan);
-      items.push({ idBonggolan: it.idBonggolan, nama: it.nama });
-    }
+    const jenis = await getLbgJenis(token);
+    const items = jenis
+      .filter((j) => j.IdBonggolan > 0 && !j.IsDiscontinue)
+      .map((j) => ({ idBonggolan: j.IdBonggolan, nama: j.NamaBonggolan }));
     return { ok: true as const, items };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };

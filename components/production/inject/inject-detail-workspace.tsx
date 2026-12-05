@@ -68,6 +68,7 @@ import {
   TrashIcon,
   X,
 } from "@/components/dashboard/icons";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#0277BD";
 const OUTPUT_TEAL = "#00796B";
@@ -1514,6 +1515,7 @@ export function InjectDetailWorkspace({
                             </span>
                           )}
                         </p>
+                        <DiscontinueBadge kategori={selectedInputTab} nama={g.title} />
                         <p
                           className="truncate text-[10px] leading-snug text-gray-600"
                           title={g.subtitle}
@@ -1556,6 +1558,7 @@ export function InjectDetailWorkspace({
                           >
                             {row.nama}
                           </p>
+                          <DiscontinueBadge kategori="material" nama={row.nama} />
                           <p className="mt-0.5 text-[10px] text-gray-600">
                             {row.jumlah} {row.namaUom ?? ""}
                             {row.isTemp && (

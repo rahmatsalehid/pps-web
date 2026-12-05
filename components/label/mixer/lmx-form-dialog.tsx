@@ -287,7 +287,9 @@ export function LmxFormDialog({
                   <option value="">
                     {fetchingJenis ? "Memuat jenis…" : "Pilih jenis mixer…"}
                   </option>
-                  {jenis.map((j) => (
+                  {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdMixer) === idMixer)
+                    .map((j) => (
                     <option key={j.IdMixer} value={String(j.IdMixer)}>
                       {j.Nama}
                     </option>

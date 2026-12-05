@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { printPdfBase64 } from "@/components/operasional/bongkar-susun/print-pdf";
 import type { LbPrintLock } from "@/services/label-bahan-baku-service";
 import type {
@@ -53,8 +54,10 @@ export function LbrWorkspace({
   canQc,
   canHistory,
 }: Props) {
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  // Nomor kiriman My Work (?no=).
+  const linkedNo = useSearchParams().get("no") ?? "";
+  const [search, setSearch] = useState(linkedNo);
+  const [query, setQuery] = useState(linkedNo);
   const [includeUsed, setIncludeUsed] = useState(false);
 
   const [headers, setHeaders] = useState<LbrHeader[]>([]);
@@ -122,14 +125,24 @@ export function LbrWorkspace({
         setHeaders([]);
         setHeadersError(res.error);
       }
-      setSelectedNo(null);
+      const linked =
+        res.ok && res.headers.some((h) => h.NoBroker === linkedNo) ? linkedNo : null;
+      setSelectedNo(linked);
       setDetails([]);
       setPopover(null);
+      if (!linked) return;
+      setLoadingDetails(true);
+      setDetailsError(null);
+      const d = await getLbrDetailsAction(linked);
+      if (cancelled) return;
+      setLoadingDetails(false);
+      if (d.ok) setDetails(d.details);
+      else setDetailsError(d.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, [query, includeUsed]);
+  }, [query, includeUsed, linkedNo]);
 
   const loadMore = useCallback(async () => {
     if (loadingHeaders || loadingMore || page >= totalPages) return;

@@ -320,7 +320,7 @@ export type PbbKodeKategori = "bahanbaku" | "bahanbakupakai";
 
 export type PbbFormOptions = {
   suppliers: { idSupplier: number; namaSupplier: string }[];
-  jenis: { idBB: number; nama: string }[];
+  jenis: { idBB: number; nama: string; isDiscontinue?: boolean }[];
   maxSak: number;
 };
 
@@ -381,7 +381,11 @@ export async function fetchPbbFormOptions(
     }),
     jenis: jenis.map((r) => {
       const j = r as Record<string, unknown>;
-      return { idBB: asInt(j["IdBB"]), nama: asStr(j["Nama"]) };
+      return {
+        idBB: asInt(j["IdBB"]),
+        nama: asStr(j["Nama"]),
+        isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
+      };
     }),
     maxSak: asInt(d["maxSak"]),
   };

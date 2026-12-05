@@ -20,6 +20,7 @@ import {
 } from "./sortir-reject-icons";
 import { printPdfBase64 } from "./print-pdf";
 import { formatTanggal, formatNum } from "./format";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#1E6FD9";
 const BORDER = "#E2E6EA";
@@ -160,6 +161,7 @@ export function SortirRejectDetailWorkspace({
                     <p className="truncate text-xs font-extrabold text-[#1A1D23]">
                       {lbl.namaJenis || lbl.noBJ}
                     </p>
+                    <DiscontinueBadge kategori="barangJadi" nama={lbl.namaJenis} />
                     <p className="truncate text-[10px] text-gray-500">
                       {lbl.noBJ}
                     </p>

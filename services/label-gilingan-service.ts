@@ -26,6 +26,7 @@ export type LglOutputItem = {
 export type LglJenis = {
   IdGilingan: number;
   NamaGilingan: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LglProduksiOption = {
@@ -138,6 +139,7 @@ export async function getLglJenis(token: string | undefined): Promise<LglJenis[]
     .map((r) => ({
       IdGilingan: num0(r.IdGilingan),
       NamaGilingan: str(r.NamaGilingan),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }))
     .filter((j) => j.IdGilingan > 0);
 }

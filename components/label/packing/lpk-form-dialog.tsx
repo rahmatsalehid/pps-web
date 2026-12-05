@@ -378,7 +378,9 @@ export function LpkFormDialog({
                   className={`${inputCls} mt-1`}
                 >
                   <option value="">Pilih jenis Packing…</option>
-                  {jenis.map((j) => (
+                  {jenis
+                    .filter((j) => mode === "retur" || !j.IsDiscontinue || String(j.IdBJ) === idBJ)
+                    .map((j) => (
                     <option key={j.IdBJ} value={String(j.IdBJ)}>
                       {j.NamaBJ}
                     </option>

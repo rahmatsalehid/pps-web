@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { getReturListAction } from "@/app/(app)/warehouse/retur-v3/actions";
 import type { ReturHeader } from "@/services/retur-v3-service";
 import {
@@ -48,14 +49,16 @@ export function ReturV3Workspace({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  // Nomor kiriman My Work (?no=).
+  const linkedNo = useSearchParams().get("no") ?? "";
+  const [search, setSearch] = useState(linkedNo);
+  const [query, setQuery] = useState(linkedNo);
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [dateFrom, setDateFrom] = useState<string | null>(null);
   const [dateTo, setDateTo] = useState<string | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(linkedNo || null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {

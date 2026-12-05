@@ -108,6 +108,25 @@ type Envelope = {
 };
 
 const MODULE_CONFIGS: Record<string, AuditModuleConfig> = {
+  bahan_baku_pallet: {
+    module: "bahan_baku_pallet",
+    pkField: "NoBahanBaku",
+    displayName: "Pallet Bahan Baku",
+    fields: [
+      { idField: "IdJenisPlastik", nameField: "NamaJenisPlastik", displayLabel: "Jenis", relational: true },
+      { idField: "IdWarehouse", nameField: "NamaWarehouse", displayLabel: "Warehouse", relational: true },
+      { idField: "Keterangan", nameField: null, displayLabel: "Keterangan", relational: false },
+      { idField: "Moisture", nameField: null, displayLabel: "Moisture", relational: false },
+      { idField: "MeltingIndex", nameField: null, displayLabel: "Melting Index", relational: false },
+      { idField: "Elasticity", nameField: null, displayLabel: "Elasticity", relational: false },
+      { idField: "Tenggelam", nameField: null, displayLabel: "Tenggelam", relational: false },
+      { idField: "Density", nameField: null, displayLabel: "Density 1", relational: false },
+      { idField: "Density2", nameField: null, displayLabel: "Density 2", relational: false },
+      { idField: "Density3", nameField: null, displayLabel: "Density 3", relational: false },
+      { idField: "Blok", nameField: null, displayLabel: "Blok", relational: false },
+      { idField: "IdLokasi", nameField: null, displayLabel: "Lokasi", relational: false },
+    ],
+  },
   broker: {
     module: "broker",
     pkField: "NoBroker",

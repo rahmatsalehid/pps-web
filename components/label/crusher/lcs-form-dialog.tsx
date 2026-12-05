@@ -301,7 +301,9 @@ export function LcsFormDialog({
                 <option value="">
                   {fetchingJenis ? "Memuat jenis…" : "Pilih jenis crusher"}
                 </option>
-                {jenis.map((j) => (
+                {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdCrusher) === idCrusher)
+                    .map((j) => (
                   <option key={j.IdCrusher} value={String(j.IdCrusher)}>
                     {j.NamaCrusher}
                   </option>

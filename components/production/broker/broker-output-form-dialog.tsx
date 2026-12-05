@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   createBrokerOutputAction,
   createBonggolanOutputAction,
-  getStokBonggolanAction,
+  getBonggolanTypesAction,
 } from "@/app/(app)/production/broker/actions";
 import { Loader2Icon, X } from "@/components/dashboard/icons";
 
@@ -348,17 +348,11 @@ export function BonggolanOutputFormDialog({
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const res = await getStokBonggolanAction();
+      const res = await getBonggolanTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
       if (res.ok) {
-        const seen = new Set<number>();
-        const opts: BonggolanTypeOption[] = [];
-        for (const item of res.items) {
-          if (item.idBonggolan === 0 || seen.has(item.idBonggolan)) continue;
-          seen.add(item.idBonggolan);
-          opts.push({ idBonggolan: item.idBonggolan, nama: item.nama });
-        }
+        const opts: BonggolanTypeOption[] = res.items;
         setTypes(opts);
         if (opts.length === 1 && opts[0]) setIdBonggolan(opts[0].idBonggolan);
       } else {

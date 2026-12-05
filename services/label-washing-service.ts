@@ -41,6 +41,7 @@ export type LwsOutputItem = {
 export type LwsJenis = {
   IdWashing: number;
   Nama: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LwsProcessOption = {
@@ -159,6 +160,7 @@ export async function getLwsJenis(token: string | undefined): Promise<LwsJenis[]
     .map((r) => ({
       IdWashing: num0(r.IdWashing),
       Nama: str(r.Nama),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }));
 }
 

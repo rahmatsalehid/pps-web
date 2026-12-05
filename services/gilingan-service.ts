@@ -64,6 +64,7 @@ export type GilinganMesinResult = {
 };
 
 export type GilinganType = {
+  isDiscontinue?: boolean;
   idGilingan: number;
   nama: string;
   enable: boolean;
@@ -369,6 +370,7 @@ export function parseGilinganType(j: Record<string, unknown>): GilinganType {
     idGilingan: asInt(j["IdGilingan"] ?? j["idGilingan"]),
     nama: asString(j["NamaGilingan"] ?? j["Nama"] ?? j["nama"]),
     enable: asBool(j["Enable"] ?? j["enable"], true),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

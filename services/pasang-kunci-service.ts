@@ -63,6 +63,7 @@ export type PasangKunciMesinResult = {
 
 /** Jenis output = MstCabinetWIP aktif (GET /furniture-wip-type). */
 export type PasangKunciType = {
+  isDiscontinue?: boolean;
   idCabinetWip: number;
   nama: string;
   enable: boolean;
@@ -410,6 +411,7 @@ export function parsePasangKunciType(j: Record<string, unknown>): PasangKunciTyp
     nama: asString(j["Nama"] ?? j["NamaCabinetWIP"] ?? j["nama"]),
     enable: asBool(j["Enable"] ?? j["enable"], true),
     pcsPerLabel: asIntOrNull(j["PcsPerLabel"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

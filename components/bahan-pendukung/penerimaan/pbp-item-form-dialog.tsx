@@ -125,7 +125,7 @@ export function PbpItemFormDialog({
     id: s.idSupplier,
     label: s.namaSupplier,
   }));
-  const masterItems = masters.map((m) => ({
+  const masterItems = masters.filter((m) => !m.isDiscontinue).map((m) => ({
     id: m.idCabinetMaterial,
     label: m.nama,
     chip: `${fmtQty(m.saldoAkhir)} ${m.namaUOM ?? "unit"}`,

@@ -26,6 +26,7 @@ export type LcsOutputItem = {
 export type LcsJenis = {
   IdCrusher: number;
   NamaCrusher: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LcsProcessOption = {
@@ -107,6 +108,7 @@ export async function getLcsJenis(token: string | undefined): Promise<LcsJenis[]
     .map((r) => ({
       IdCrusher: num0(r.IdCrusher),
       NamaCrusher: str(r.NamaCrusher),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }))
     .filter((j) => j.IdCrusher !== 0);
 }

@@ -458,13 +458,17 @@ export function ProductionFormDialog({
       const res = await getMixerTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setMixerTypes(res.types.filter((t) => t.isEnable !== false));
+      if (res.ok) setMixerTypes(
+          res.types.filter(
+            (t) => t.isEnable !== false && (!t.isDiscontinue || t.idMixer === header?.outputJenisId),
+          ),
+        );
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   useEffect(() => {
     let cancelled = false;

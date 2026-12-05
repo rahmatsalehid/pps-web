@@ -165,3 +165,18 @@ export async function disableBarang(
   );
   expectOk(res.status, res.data, "Gagal menonaktifkan data");
 }
+
+export type DiscontinuedItem = { type: string; nama: string };
+
+export async function fetchDiscontinuedItems(
+  token: string | undefined,
+): Promise<DiscontinuedItem[]> {
+  const t = requireToken(token);
+  const res = await apiFetchAuth<{
+    success?: boolean;
+    message?: string;
+    data?: DiscontinuedItem[];
+  }>("/mst-barang/discontinue", t);
+  expectOk(res.status, res.data, "Gagal memuat barang discontinue");
+  return res.data.data ?? [];
+}

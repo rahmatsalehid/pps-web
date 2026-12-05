@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Loader2Icon } from "@/components/dashboard/icons";
+import { HistoryIcon, Loader2Icon } from "@/components/dashboard/icons";
 import type { LbPallet } from "@/services/label-bahan-baku-service";
 import { LbCheckIcon, LbChevronRightIcon, LbCopyIcon, LbInventoryIcon, LbPrintIcon, LbScienceIcon } from "./lb-icons";
 
@@ -13,6 +13,7 @@ type Props = {
   printing: boolean;
   onInputQc: () => void;
   onPrint: () => void;
+  onHistory: () => void;
   onClose: () => void;
 };
 
@@ -47,6 +48,7 @@ export function LbPalletPopover({
   printing,
   onInputQc,
   onPrint,
+  onHistory,
   onClose,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -185,6 +187,24 @@ export function LbPalletPopover({
           {printing ? "Mencetak…" : "Print"}
         </span>
         {!printing && <LbChevronRightIcon className="h-4 w-4 text-[#6B778C]" />}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          onHistory();
+        }}
+        className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[#F7F8F9]"
+      >
+        <span
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#6554C0]"
+          style={{ backgroundColor: "rgba(101,84,192,0.12)" }}
+        >
+          <HistoryIcon className="h-3.5 w-3.5" />
+        </span>
+        <span className="flex-1 text-[13px] font-semibold text-[#172B4D]">Riwayat</span>
+        <LbChevronRightIcon className="h-4 w-4 text-[#6B778C]" />
       </button>
     </div>
   );

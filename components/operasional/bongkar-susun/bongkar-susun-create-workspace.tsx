@@ -25,6 +25,7 @@ import {
 import { BongkarSusunScanDialog } from "./bongkar-susun-scan-dialog";
 import { BongkarSusunSakDialog } from "./bongkar-susun-sak-dialog";
 import { formatNum } from "./format";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#1E6FD9";
 const BORDER = "#E2E6EA";
@@ -494,6 +495,7 @@ function InputsCard({
                   {lbl.labelCode}
                 </p>
                 <p className="truncate text-[11px] text-gray-500">{lbl.namaJenis}</p>
+                <DiscontinueBadge kategori={lbl.category} nama={lbl.namaJenis} />
                 {bsSupportsPartialInput(lbl.category) && lbl.isPartial && (
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-extrabold text-orange-700">

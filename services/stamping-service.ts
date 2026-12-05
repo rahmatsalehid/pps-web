@@ -63,6 +63,7 @@ export type StampingMesinResult = {
 
 /** Jenis output = MstCabinetWIP aktif (GET /furniture-wip-type). */
 export type StampingType = {
+  isDiscontinue?: boolean;
   idCabinetWip: number;
   nama: string;
   enable: boolean;
@@ -409,6 +410,7 @@ export function parseStampingType(j: Record<string, unknown>): StampingType {
     nama: asString(j["Nama"] ?? j["NamaCabinetWIP"] ?? j["nama"]),
     enable: asBool(j["Enable"] ?? j["enable"], true),
     pcsPerLabel: asIntOrNull(j["PcsPerLabel"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

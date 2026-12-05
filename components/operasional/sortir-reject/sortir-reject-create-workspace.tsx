@@ -30,6 +30,7 @@ import {
 } from "./sortir-reject-icons";
 import { SortirRejectScanDialog } from "./sortir-reject-scan-dialog";
 import { formatNum } from "./format";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#1E6FD9";
 const BORDER = "#E2E6EA";
@@ -405,6 +406,7 @@ function InputsCard({
                   {lbl.labelCode}
                 </p>
                 <p className="truncate text-[11px] text-gray-500">{lbl.namaJenis}</p>
+                <DiscontinueBadge kategori="barangJadi" nama={lbl.namaJenis} />
               </div>
               <span className="shrink-0 text-[13px] font-bold text-[#1A1D23]">
                 {formatNum(lbl.pcs)} pcs

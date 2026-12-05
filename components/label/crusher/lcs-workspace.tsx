@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { printPdfBase64 } from "@/components/operasional/bongkar-susun/print-pdf";
 import type { LbPrintLock } from "@/services/label-bahan-baku-service";
 import type { LcsHeader, LcsJenis } from "@/services/label-crusher-service";
@@ -36,8 +37,10 @@ export function LcsWorkspace({
   canDelete,
   canHistory,
 }: Props) {
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  // Nomor kiriman My Work (?no=).
+  const linkedNo = useSearchParams().get("no") ?? "";
+  const [search, setSearch] = useState(linkedNo);
+  const [query, setQuery] = useState(linkedNo);
   const [includeUsed, setIncludeUsed] = useState(false);
 
   const [headers, setHeaders] = useState<LcsHeader[]>([]);
@@ -93,13 +96,15 @@ export function LcsWorkspace({
         setHeaders([]);
         setHeadersError(res.error);
       }
-      setSelectedNo(null);
+      const linked =
+        res.ok && res.headers.some((h) => h.NoCrusher === linkedNo) ? linkedNo : null;
+      setSelectedNo(linked);
       setPopover(null);
     })();
     return () => {
       cancelled = true;
     };
-  }, [query, includeUsed]);
+  }, [query, includeUsed, linkedNo]);
 
   const loadMore = useCallback(async () => {
     if (loadingHeaders || loadingMore || page >= totalPages) return;

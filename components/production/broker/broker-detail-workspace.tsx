@@ -55,6 +55,7 @@ import {
   TrashIcon,
   X,
 } from "@/components/dashboard/icons";
+import { DiscontinueBadge } from "@/components/production/discontinue-badge";
 
 const PRIMARY = "#0277BD";
 const OUTPUT_TEAL = "#00796B";
@@ -447,7 +448,7 @@ export function BrokerDetailWorkspace({
     setGantiJenisId(header.outputJenisId ?? "");
     if (gantiTypes.length === 0) {
       const res = await getBrokerTypesAction();
-      if (res.ok) setGantiTypes(res.types);
+      if (res.ok) setGantiTypes(res.types.filter((t) => !t.isDiscontinue));
       else setGantiError(res.error);
     }
   }
@@ -1492,6 +1493,7 @@ export function BrokerDetailWorkspace({
                             </span>
                           )}
                         </p>
+                        <DiscontinueBadge kategori={selectedInputTab} nama={g.title} />
                         <p
                           className="truncate text-[10px] leading-snug text-gray-600"
                           title={g.subtitle}

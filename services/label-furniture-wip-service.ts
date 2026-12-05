@@ -28,6 +28,7 @@ export type LfwOutputItem = {
 export type LfwJenis = {
   IdCabinetWIP: number;
   Nama: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LfwProcessOption = {
@@ -153,6 +154,7 @@ export async function getLfwJenis(token: string | undefined): Promise<LfwJenis[]
     .map((r) => ({
       IdCabinetWIP: num0(r.IdCabinetWIP ?? r.IdFurnitureWIP),
       Nama: str(r.Nama ?? r.NamaFurnitureWIP),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }))
     .filter((j) => j.IdCabinetWIP !== 0);
 }

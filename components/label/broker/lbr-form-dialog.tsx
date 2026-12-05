@@ -327,7 +327,9 @@ export function LbrFormDialog({
                   <option value="">
                     {fetchingJenis ? "Memuat jenis…" : "Pilih jenis broker…"}
                   </option>
-                  {jenis.map((j) => (
+                  {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdBroker) === idJenis)
+                    .map((j) => (
                     <option key={j.IdBroker} value={String(j.IdBroker)}>
                       {j.Nama}
                     </option>

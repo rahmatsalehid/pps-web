@@ -29,6 +29,7 @@ export type LpkOutputItem = {
 export type LpkJenis = {
   IdBJ: number;
   NamaBJ: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LpkProcessOption = {
@@ -138,6 +139,7 @@ export async function getLpkJenis(token: string | undefined): Promise<LpkJenis[]
     .map((r) => ({
       IdBJ: num0(r.IdBJ),
       NamaBJ: str(r.NamaBJ),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }));
 }
 

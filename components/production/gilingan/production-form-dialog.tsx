@@ -458,13 +458,17 @@ export function ProductionFormDialog({
       const res = await getGilinganTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setGilinganTypes(res.types.filter((t) => t.enable !== false));
+      if (res.ok) setGilinganTypes(
+          res.types.filter(
+            (t) => t.enable !== false && (!t.isDiscontinue || t.idGilingan === header?.outputJenisId),
+          ),
+        );
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   useEffect(() => {
     let cancelled = false;

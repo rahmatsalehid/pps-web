@@ -42,8 +42,8 @@ import {
   fetchStokWashingLabel,
   fetchStokCrusher,
   fetchStokCrusherLabel,
-  fetchStokBonggolan,
 } from "@/services/stok-service";
+import { getLbgJenis } from "@/services/label-bonggolan-service";
 import {
   fetchReguList,
   fetchOperatorsByRegu,
@@ -488,10 +488,14 @@ export async function getStokCrusherLabelsAction(idCrusher: number) {
   }
 }
 
-export async function getStokBonggolanAction() {
+export async function getBonggolanTypesAction() {
   try {
     const token = await getToken();
-    return { ok: true as const, items: await fetchStokBonggolan(token) };
+    const jenis = await getLbgJenis(token);
+    const items = jenis
+      .filter((j) => j.IdBonggolan > 0 && !j.IsDiscontinue)
+      .map((j) => ({ idBonggolan: j.IdBonggolan, nama: j.NamaBonggolan }));
+    return { ok: true as const, items };
   } catch (e) {
     return { ok: false as const, error: errMsg(e) };
   }

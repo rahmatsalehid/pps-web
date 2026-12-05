@@ -46,6 +46,7 @@ export type LbrOutputItem = {
 export type LbrJenis = {
   IdBroker: number;
   Nama: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LbrProcessOption = {
@@ -186,6 +187,7 @@ export async function getLbrJenis(token: string | undefined): Promise<LbrJenis[]
     .map((r) => ({
       IdBroker: num0(r.IdBroker),
       Nama: str(r.Nama),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }));
 }
 

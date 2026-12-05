@@ -21,6 +21,7 @@ import { LbDetailPanel } from "./lb-detail-panel";
 import { LbHeaderTable } from "./lb-header-table";
 import { LbPalletPanel } from "./lb-pallet-panel";
 import { LbPalletPopover } from "./lb-pallet-popover";
+import { AuditHistoryDialog } from "@/components/label/audit/audit-history-dialog";
 import { LbQcDialog } from "./lb-qc-dialog";
 
 type Flash = { kind: "success" | "error" | "warning"; text: string };
@@ -53,6 +54,10 @@ export function LbWorkspace({ canQc }: Props) {
   const [detailsError, setDetailsError] = useState<string | null>(null);
 
   const [locks, setLocks] = useState<Record<string, LbPrintLock>>({});
+  const [historyTarget, setHistoryTarget] = useState<{
+    NoBahanBaku: string;
+    NoPallet: string;
+  } | null>(null);
   const [popover, setPopover] = useState<{
     pallet: LbPallet;
     x: number;
@@ -278,6 +283,14 @@ export function LbWorkspace({ canQc }: Props) {
         />
       </div>
 
+      {historyTarget && (
+        <AuditHistoryDialog
+          documentNo={`${historyTarget.NoBahanBaku}-${historyTarget.NoPallet}`}
+          docLabel="Pallet Bahan Baku"
+          onClose={() => setHistoryTarget(null)}
+        />
+      )}
+
       {popover && (
         <LbPalletPopover
           pallet={popover.pallet}
@@ -287,6 +300,7 @@ export function LbWorkspace({ canQc }: Props) {
           printing={printing === popover.pallet.NoPallet}
           onInputQc={() => setQcTarget(popover.pallet)}
           onPrint={() => void doPrint(popover.pallet)}
+          onHistory={() => setHistoryTarget(popover.pallet)}
           onClose={closePopover}
         />
       )}

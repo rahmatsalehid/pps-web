@@ -348,7 +348,9 @@ export function LwsFormDialog({
                   <option value="">
                     {fetchingJenis ? "Memuat jenis…" : "Pilih jenis washing…"}
                   </option>
-                  {jenis.map((j) => (
+                  {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdWashing) === idJenis)
+                    .map((j) => (
                     <option key={j.IdWashing} value={String(j.IdWashing)}>
                       {j.Nama}
                     </option>

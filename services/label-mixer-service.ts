@@ -42,6 +42,7 @@ export type LmxOutputItem = {
 export type LmxJenis = {
   IdMixer: number;
   Nama: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LmxProcessOption = {
@@ -201,6 +202,7 @@ export async function getLmxJenis(token: string | undefined): Promise<LmxJenis[]
     .map((r) => ({
       IdMixer: num0(r.IdMixer),
       Nama: str(r.Nama ?? r.Jenis),
+      IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
     }));
 }
 

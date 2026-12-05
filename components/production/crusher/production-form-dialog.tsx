@@ -473,13 +473,17 @@ export function ProductionFormDialog({
       const res = await getCrusherTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setCrusherTypes(res.types.filter((t) => t.enable !== false));
+      if (res.ok) setCrusherTypes(
+          res.types.filter(
+            (t) => t.enable !== false && (!t.isDiscontinue || t.idCrusher === header?.outputJenisId),
+          ),
+        );
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   // Load regu list + prefill edit
   useEffect(() => {

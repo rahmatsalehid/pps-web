@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { printPdfBase64 } from "@/components/operasional/bongkar-susun/print-pdf";
 import type { LbPrintLock } from "@/services/label-bahan-baku-service";
 import type {
@@ -43,8 +44,10 @@ export function LglWorkspace({
   canDelete,
   canHistory,
 }: Props) {
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  // Nomor kiriman My Work (?no=).
+  const linkedNo = useSearchParams().get("no") ?? "";
+  const [search, setSearch] = useState(linkedNo);
+  const [query, setQuery] = useState(linkedNo);
   const [includeUsed, setIncludeUsed] = useState(false);
 
   const [headers, setHeaders] = useState<LglHeader[]>([]);

@@ -63,6 +63,7 @@ export type BrokerMesinResult = {
 };
 
 export type BrokerType = {
+  isDiscontinue?: boolean;
   idBroker: number;
   nama: string;
   itemCode?: string | null;
@@ -424,6 +425,7 @@ export function parseBrokerType(j: Record<string, unknown>): BrokerType {
     nama: asString(j["Nama"] ?? j["nama"] ?? j["NamaBroker"]),
     itemCode: strOr(j["ItemCode"] ?? j["itemCode"]),
     isEnable: asBoolOrNull(j["IsEnable"] ?? j["isEnable"] ?? j["Enable"]),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

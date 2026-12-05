@@ -363,7 +363,9 @@ export function PbbPalletDialog({
             <div className="space-y-2.5 rounded-xl border p-3" style={{ borderColor: BORDER }}>
               <select value={idJenis} onChange={(e) => setIdJenis(Number(e.target.value))} className={inputCls} style={{ borderColor: BORDER }}>
                 <option value={0}>PILIH JENIS</option>
-                {(options?.jenis ?? []).map((j) => (
+                {(options?.jenis ?? [])
+                  .filter((j) => !j.isDiscontinue || j.idBB === meta?.idJenisPlastik)
+                  .map((j) => (
                   <option key={j.idBB} value={j.idBB}>
                     {j.nama}
                   </option>

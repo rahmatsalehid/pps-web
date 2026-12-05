@@ -170,26 +170,26 @@ function mapBonggolanLabel(raw: unknown): BonggolanStokLabel {
   };
 }
 
-/** GET /master/bonggolan/stok */
+/** GET /mst-bonggolan/stok */
 export async function fetchStokBonggolan(
   token: string | undefined,
 ): Promise<BonggolanStokItem[]> {
   const t = requireToken(token);
-  const res = await apiFetchAuth<unknown>("/master/bonggolan/stok", t);
+  const res = await apiFetchAuth<unknown>("/mst-bonggolan/stok", t);
   if (res.status !== 200) {
     throw new ApiRequestError(`Gagal memuat stok bonggolan (${res.status})`);
   }
   return unwrapList(res.data).map(mapBonggolanStok);
 }
 
-/** GET /master/bonggolan/:idbonggolan/label */
+/** GET /mst-bonggolan/:idbonggolan/label */
 export async function fetchStokBonggolanLabel(
   token: string | undefined,
   idBonggolan: number,
 ): Promise<BonggolanStokLabel[]> {
   const t = requireToken(token);
   const res = await apiFetchAuth<unknown>(
-    `/master/bonggolan/${idBonggolan}/label`,
+    `/mst-bonggolan/${idBonggolan}/label`,
     t,
   );
   if (res.status !== 200) {

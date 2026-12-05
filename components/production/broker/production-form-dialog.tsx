@@ -458,13 +458,17 @@ export function ProductionFormDialog({
       const res = await getBrokerTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setBrokerTypes(res.types.filter((t) => t.isEnable !== false));
+      if (res.ok) setBrokerTypes(
+          res.types.filter(
+            (t) => t.isEnable !== false && (!t.isDiscontinue || t.idBroker === header?.outputJenisId),
+          ),
+        );
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   useEffect(() => {
     let cancelled = false;

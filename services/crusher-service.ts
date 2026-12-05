@@ -63,6 +63,7 @@ export type CrusherMesinResult = {
 };
 
 export type CrusherType = {
+  isDiscontinue?: boolean;
   idCrusher: number;
   namaCrusher: string;
   enable: boolean;
@@ -380,6 +381,7 @@ export function parseCrusherType(j: Record<string, unknown>): CrusherType {
     idCrusher: asInt(j["IdCrusher"] ?? j["idCrusher"]),
     namaCrusher: asString(j["NamaCrusher"] ?? j["namaCrusher"] ?? j["Nama"]),
     enable: asBool(j["Enable"] ?? j["enable"], true),
+    isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
   };
 }
 

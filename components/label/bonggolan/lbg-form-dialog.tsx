@@ -374,7 +374,9 @@ export function LbgFormDialog({
                 <option value="">
                   {fetchingJenis ? "Memuat jenis…" : "Pilih jenis bonggolan"}
                 </option>
-                {jenis.map((j) => (
+                {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdBonggolan) === idBonggolan)
+                    .map((j) => (
                   <option key={j.IdBonggolan} value={String(j.IdBonggolan)}>
                     {j.NamaBonggolan}
                   </option>

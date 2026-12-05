@@ -286,7 +286,9 @@ export function LglFormDialog({
                 className={`${inputCls} mt-1`}
               >
                 <option value="">Pilih jenis gilingan…</option>
-                {jenis.map((j) => (
+                {jenis
+                    .filter((j) => !j.IsDiscontinue || String(j.IdGilingan) === idGilingan)
+                    .map((j) => (
                   <option key={j.IdGilingan} value={String(j.IdGilingan)}>
                     {j.NamaGilingan}
                   </option>

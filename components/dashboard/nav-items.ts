@@ -114,6 +114,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     items: [
       { label: "Dashboard", href: "/", icon: HomeIcon },
+      { label: "My Work", href: "/my-work", icon: ClipboardListIcon },
     ],
   },
 

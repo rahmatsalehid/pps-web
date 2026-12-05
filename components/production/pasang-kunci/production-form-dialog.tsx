@@ -449,13 +449,17 @@ export function ProductionFormDialog({
       const res = await getPasangKunciTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setPasangKunciTypes(res.types.filter((t) => t.enable !== false));
+      if (res.ok) setPasangKunciTypes(
+          res.types.filter(
+            (t) => t.enable !== false && (!t.isDiscontinue || t.idCabinetWip === header?.outputJenisId),
+          ),
+        );
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   useEffect(() => {
     let cancelled = false;

@@ -474,13 +474,13 @@ export function ProductionFormDialog({
       const res = await getWashingTypesAction();
       if (cancelled) return;
       setTypesLoading(false);
-      if (res.ok) setWashingTypes(res.types);
+      if (res.ok) setWashingTypes(res.types.filter((t) => !t.isDiscontinue || t.idWashing === header?.outputJenisId));
       else setTypesError(res.error);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [header?.outputJenisId]);
 
   // Load regu list + prefill edit
   useEffect(() => {

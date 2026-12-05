@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   createSpkAction,
   getSpkDetailAction,
@@ -37,6 +38,8 @@ export function SpkWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Nomor kiriman My Work (?no=).
+  const linkedNo = useSearchParams().get("no") ?? "";
   const [search, setSearch] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -53,7 +56,7 @@ export function SpkWorkspace() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [successDetail, setSuccessDetail] = useState<SpkDetail | null>(null);
 
-  const [viewNoSpk, setViewNoSpk] = useState<string | null>(null);
+  const [viewNoSpk, setViewNoSpk] = useState<string | null>(linkedNo || null);
   const [viewReloadKey, setViewReloadKey] = useState(0);
   const [viewDetail, setViewDetail] = useState<SpkDetail | null>(null);
   const [viewLoading, setViewLoading] = useState(false);

@@ -126,7 +126,7 @@ export function PbdItemFormDialog({
     id: s.idSupplier,
     label: s.namaSupplier,
   }));
-  const masterItems = masters.map((m) => ({
+  const masterItems = masters.filter((m) => !m.isDiscontinue).map((m) => ({
     id: m.idBarangDagang,
     label: m.namaBarangDagang,
     chip: (m.itemCode ?? "").trim() || undefined,

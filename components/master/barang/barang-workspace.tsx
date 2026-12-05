@@ -57,7 +57,7 @@ const TYPE_STYLE: Record<BarangTypeKey, { icon: IconType; color: string }> = {
   washing: { icon: DropletIcon, color: "#0369A1" },
 };
 
-type StatusFilter = "all" | "active" | "inactive";
+type StatusFilter = "all" | "active" | "inactive" | "discontinue";
 type Draft = Record<string, string | boolean>;
 
 function fmtNum(n: unknown, digits = 2): string {
@@ -221,6 +221,7 @@ export function BarangWorkspace({
     return (rows ?? []).filter((r) => {
       if (status === "active" && !r.enable) return false;
       if (status === "inactive" && r.enable) return false;
+      if (status === "discontinue" && !r.isDiscontinue) return false;
       if (!q) return true;
       return (
         r.nama.toLowerCase().includes(q) ||
@@ -402,6 +403,7 @@ export function BarangWorkspace({
                     ["all", "Semua"],
                     ["active", "Aktif"],
                     ["inactive", "Nonaktif"],
+                    ["discontinue", "Discontinue"],
                   ] as const
                 ).map(([v, label]) => (
                   <button
@@ -816,7 +818,16 @@ function BarangFormDialog({
                     className="h-4 w-4"
                     style={{ accentColor: color }}
                   />
-                  {f.label}
+                  {f.key === "isDiscontinue" ? (
+                    <span>
+                      {f.label}
+                      <span className="block text-[11px] font-normal text-gray-500">
+                        Tidak bisa dibuat label/stok baru; stok lama tetap dipakai
+                      </span>
+                    </span>
+                  ) : (
+                    f.label
+                  )}
                 </label>
               ))}
             </div>

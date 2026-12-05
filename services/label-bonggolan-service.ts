@@ -28,6 +28,7 @@ export type LbgOutputItem = {
 export type LbgJenis = {
   IdBonggolan: number;
   NamaBonggolan: string;
+  IsDiscontinue?: boolean;
 };
 
 export type LbgProcessOption = {
@@ -110,6 +111,7 @@ export async function getLbgJenis(token: string | undefined): Promise<LbgJenis[]
   return (res.data.data ?? []).map((r) => ({
     IdBonggolan: num0(r.IdBonggolan),
     NamaBonggolan: str(r.NamaBonggolan),
+    IsDiscontinue: r.IsDiscontinue === true || r.IsDiscontinue === 1,
   }));
 }
 

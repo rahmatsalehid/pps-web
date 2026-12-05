@@ -43,6 +43,7 @@ export type PbdDetail = {
 };
 
 export type PbdBarangMaster = {
+  isDiscontinue?: boolean;
   idBarangDagang: number;
   namaBarangDagang: string;
   beratSTD: number | null;
@@ -337,6 +338,7 @@ export async function fetchPbdBarangDagangMasters(
     const j = r as Record<string, unknown>;
     const itemCode = asStrOrNull(j["ItemCode"]);
     return {
+      isDiscontinue: j["IsDiscontinue"] === true || j["IsDiscontinue"] === 1,
       idBarangDagang: asInt(j["IdBarangDagang"]),
       namaBarangDagang: asStr(j["NamaBarangDagang"]),
       beratSTD: j["BeratSTD"] == null ? null : asFloat(j["BeratSTD"]),
