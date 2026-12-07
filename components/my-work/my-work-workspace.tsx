@@ -299,6 +299,50 @@ function ItemDetail({
           </div>
         ))}
       </dl>
+      {item.items && (
+        <div className="mt-4">
+          <p className="mb-1.5 text-xs font-semibold text-[#6B778C]">
+            Item yang diganti ({item.items.length})
+          </p>
+          {item.items.length === 0 ? (
+            <p className="text-xs text-[#6B778C]">Tidak ada item.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-[#DFE1E6]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F7F8F9] text-[#6B778C]">
+                  <tr>
+                    <th className="px-2.5 py-1.5 font-semibold">Item</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">Retur</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">Pickup</th>
+                    <th className="px-2 py-1.5 text-right font-semibold">Sisa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.items.map((it, i) => (
+                    <tr key={i} className="border-t border-[#F1F2F4] align-top">
+                      <td className="px-2.5 py-1.5">
+                        <span className="block font-semibold text-[#172B4D]">{it.nama}</span>
+                        <span className="block text-[#6B778C]">
+                          {[it.kategori, it.remark].filter(Boolean).join(" · ")}
+                        </span>
+                      </td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{it.pcs}</td>
+                      <td className="px-2 py-1.5 text-right tabular-nums">{it.pickupPcs}</td>
+                      <td
+                        className={`px-2 py-1.5 text-right font-bold tabular-nums ${
+                          it.sisaPcs > 0 ? "text-amber-700" : "text-emerald-700"
+                        }`}
+                      >
+                        {it.sisaPcs}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         {href && (
           <Link

@@ -11,6 +11,16 @@ export type MyWorkQueue = {
 
 export type MyWorkSummary = { total: number; queues: MyWorkQueue[] };
 
+/** Item retur yang diganti (hanya antrian Retur Diganti). */
+export type MyWorkReturItem = {
+  nama: string;
+  kategori: string;
+  pcs: number;
+  pickupPcs: number;
+  sisaPcs: number;
+  remark: string;
+};
+
 export type MyWorkItem = {
   id: string;
   no: string;
@@ -20,6 +30,7 @@ export type MyWorkItem = {
   /** Kunci modul tujuan. */
   module: string;
   meta: { label: string; value: string }[];
+  items?: MyWorkReturItem[];
 };
 
 export type MyWorkItems = { key: string; total: number; items: MyWorkItem[] };
